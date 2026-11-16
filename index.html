@@ -973,23 +973,24 @@
         </div>
 
         <!-- Tab Body: Work From Home (WFH) Tracker -->
+        <!-- Tab Body: Work From Home (WFH) Tracker -->
         <div id="mgr-body-wfh" class="mgr-tab-body p-6 hidden">
           <!-- Top KPI / Metric Cards -->
           <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
             <div class="bg-indigo-50/50 border border-indigo-100 rounded-2xl p-4">
               <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-500">Active Team Members</div>
-              <div id="mgr-wfh-kpi-total" class="text-2xl font-black text-indigo-950 mt-1">5</div>
+              <div id="mgr-wfh-kpi-total" class="text-2xl font-black text-indigo-950 mt-1">6</div>
               <div class="text-[10px] text-slate-500 mt-0.5">Recruitment &amp; Sensitization</div>
             </div>
             <div class="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-4">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Scheduled WFH</div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Month's Total WFH Days</div>
               <div id="mgr-wfh-kpi-scheduled" class="text-2xl font-black text-emerald-950 mt-1">0</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">Assigned this week (1/1 day)</div>
+              <div id="mgr-wfh-kpi-scheduled-sub" class="text-[10px] text-slate-500 mt-0.5">Recorded in selected month</div>
             </div>
             <div class="bg-amber-50/50 border border-amber-100 rounded-2xl p-4">
               <div class="text-[10px] font-bold uppercase tracking-wider text-amber-600">Pending Requests</div>
               <div id="mgr-wfh-kpi-pending" class="text-2xl font-black text-amber-950 mt-1">0</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">Day change awaiting approval</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">Day-change awaiting review</div>
             </div>
             <div class="bg-blue-50/50 border border-blue-100 rounded-2xl p-4">
               <div class="text-[10px] font-bold uppercase tracking-wider text-blue-600">Policy Standard</div>
@@ -998,100 +999,265 @@
             </div>
           </div>
 
-          <!-- Action bar: Week navigation & Quick actions -->
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 bg-slate-50/70 p-4 rounded-2xl border border-slate-200/60">
-            <!-- Week selector -->
-            <div class="flex items-center space-x-2">
-              <button onclick="changeMgrWfhWeek(-1)" class="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition shadow-2xs" title="Previous Week">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                </svg>
-              </button>
-              <div class="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-center">
-                <span id="mgr-wfh-week-label" class="text-xs font-bold text-slate-800">Week of ...</span>
-                <span id="mgr-wfh-week-badge" class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-600">Current Week</span>
-              </div>
-              <button onclick="changeMgrWfhWeek(1)" class="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition shadow-2xs" title="Next Week">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-              <button onclick="changeMgrWfhWeek(0, true)" class="text-xs text-brandBlue font-semibold hover:underline ml-2">Reset to Today</button>
-            </div>
-
-            <!-- Action buttons -->
-            <div class="flex flex-wrap items-center gap-2">
-              <button onclick="openAssignWfhModal('__ALL__')" class="px-3.5 py-2 rounded-xl bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-xs font-bold transition flex items-center shadow-2xs">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-                Set WFH for All Employees
-              </button>
-              <button onclick="openAssignWfhModal()" class="px-3.5 py-2 rounded-xl bg-brandBlue hover:bg-brandBlue/90 text-white text-xs font-bold transition flex items-center shadow-xs">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                </svg>
-                Assign / Edit WFH Day
-              </button>
-            </div>
+          <!-- Sub-Navigation Bar: Monthly Tracker vs History Logs vs Weekly Roster -->
+          <div class="flex items-center space-x-2 border-b border-slate-200 pb-3 mb-6 overflow-x-auto">
+            <button onclick="switchMgrWfhSubView('monthly')" id="mgr-wfh-subtab-monthly" class="px-4 py-2 text-xs font-bold rounded-xl transition flex items-center space-x-2 bg-indigo-600 text-white shadow-xs">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span>Monthly WFH Tracker</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/20 font-normal">Summary</span>
+            </button>
+            <button onclick="switchMgrWfhSubView('history')" id="mgr-wfh-subtab-history" class="px-4 py-2 text-xs font-bold rounded-xl transition flex items-center space-x-2 bg-slate-100 text-slate-600 hover:bg-slate-200">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Past WFH History &amp; Logs</span>
+              <span id="mgr-wfh-history-count-badge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">0</span>
+            </button>
+            <button onclick="switchMgrWfhSubView('weekly')" id="mgr-wfh-subtab-weekly" class="px-4 py-2 text-xs font-bold rounded-xl transition flex items-center space-x-2 bg-slate-100 text-slate-600 hover:bg-slate-200">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+              <span>Weekly Roster &amp; Schedule</span>
+            </button>
           </div>
 
-          <!-- Pending Requests Section (Conditional) -->
-          <div id="mgr-wfh-pending-section" class="mb-6 hidden">
-            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
-              <div class="flex items-center justify-between mb-3">
+          <!-- ================= SUB-VIEW 1: MONTHLY WFH TRACKER (LIKE LEAVES TRACKER) ================= -->
+          <div id="mgr-wfh-view-monthly" class="space-y-6">
+            <!-- Controls bar -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-slate-50 border border-slate-200/60 p-4 rounded-2xl">
+              <div class="flex flex-wrap items-center gap-3">
                 <div class="flex items-center space-x-2">
-                  <span class="p-1 rounded bg-amber-200 text-amber-800">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                    </svg>
-                  </span>
-                  <h4 class="text-xs font-bold text-amber-900">Pending Employee WFH Day-Change Requests</h4>
+                  <label class="text-xs font-bold text-slate-700 whitespace-nowrap">Select Month:</label>
+                  <button onclick="changeMgrWfhMonth(-1)" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition shadow-2xs" title="Previous Month">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+                  </button>
+                  <input type="month" id="mgr-wfh-month" onchange="renderMgrWfhMonthlyTracker()" class="px-3 py-1.5 text-xs border border-slate-200 focus:outline-none rounded-xl font-bold text-slate-800 bg-white shadow-2xs">
+                  <button onclick="changeMgrWfhMonth(1)" class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition shadow-2xs" title="Next Month">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                  </button>
+                  <button onclick="changeMgrWfhMonth(0, true)" class="text-xs text-brandBlue font-semibold hover:underline px-1">This Month</button>
                 </div>
-                <span id="mgr-wfh-pending-count" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">0 Requests</span>
-              </div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse bg-white rounded-xl overflow-hidden border border-amber-100">
-                  <thead>
-                    <tr class="bg-amber-100/40 text-amber-900 text-[10px] font-bold uppercase tracking-wider border-b border-amber-100">
-                      <th class="py-2 px-3">Employee</th>
-                      <th class="py-2 px-3">Requested Date</th>
-                      <th class="py-2 px-3">Reason / Details</th>
-                      <th class="py-2 px-3">Applied On</th>
-                      <th class="py-2 px-3 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody id="mgr-wfh-pending-rows" class="text-xs divide-y divide-amber-50">
-                    <!-- Dynamic pending WFH rows -->
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
 
-          <!-- Weekly Team Roster Table -->
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <h4 class="text-xs font-bold text-slate-700">Team Weekly WFH Roster & Allocation</h4>
-              <p class="text-[11px] text-slate-400">Strictly 1 WFH day per week per employee across all departments.</p>
+                <div class="h-5 w-px bg-slate-200 hidden sm:block"></div>
+
+                <div class="flex items-center space-x-2">
+                  <label class="text-xs font-bold text-slate-700 whitespace-nowrap">Department:</label>
+                  <select id="mgr-wfh-month-filter-dept" onchange="renderMgrWfhMonthlyTracker()" class="px-3 py-1.5 text-xs border border-slate-200 focus:outline-none rounded-xl bg-white font-medium text-slate-700">
+                    <option value="">All Departments</option>
+                    <option value="Recruitment">Recruitment</option>
+                    <option value="Sensitization">Sensitization</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Quick Action buttons -->
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openAssignWfhModal('__ALL__')" class="px-3.5 py-2 rounded-xl bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-xs font-bold transition flex items-center shadow-2xs">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                  Set WFH for All Employees
+                </button>
+                <button onclick="openAssignWfhModal()" class="px-3.5 py-2 rounded-xl bg-brandBlue hover:bg-brandBlue/90 text-white text-xs font-bold transition flex items-center shadow-xs">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                  Assign / Log WFH
+                </button>
+              </div>
             </div>
-            
+
+            <!-- Policy & Guide Banner -->
+            <div class="text-xs text-slate-500 font-medium bg-indigo-50/40 border border-indigo-100/60 p-3.5 rounded-2xl flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <span class="p-1 rounded-md bg-indigo-100 text-indigo-700">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                </span>
+                <span>PeriFerry Policy: <strong class="text-slate-700">1 day WFH per week</strong> (Standard: Wednesday). Special durations are recorded with manager approval. WFH does not deduct from leave balances.</span>
+              </div>
+            </div>
+
+            <!-- Monthly Summary Table -->
             <div class="overflow-x-auto border border-slate-100 rounded-2xl shadow-2xs">
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="bg-slate-50/80 border-b border-slate-100 text-slate-400 text-[10px] font-bold tracking-wider uppercase">
                     <th class="py-3 px-4">Employee</th>
                     <th class="py-3 px-4">Department</th>
-                    <th class="py-3 px-4">Scheduled WFH Day</th>
-                    <th class="py-3 px-4">Weekly Quota</th>
-                    <th class="py-3 px-4">Notes / Policy Source</th>
+                    <th class="py-3 px-4 text-center">Total WFH Days Taken</th>
+                    <th class="py-3 px-4">WFH Dates Breakdown</th>
+                    <th class="py-3 px-4 text-center">Policy Status</th>
                     <th class="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody id="mgr-wfh-roster-rows" class="text-sm font-medium text-slate-700 divide-y divide-slate-100">
-                  <!-- Dynamic roster rows -->
+                <tbody id="mgr-wfh-monthly-rows" class="text-sm font-medium text-slate-700 divide-y divide-slate-100">
+                  <!-- Dynamic monthly rows -->
                 </tbody>
               </table>
+            </div>
+          </div>
+
+          <!-- ================= SUB-VIEW 2: PAST WFH HISTORY & LOGS ================= -->
+          <div id="mgr-wfh-view-history" class="space-y-6 hidden">
+            <!-- Filter & Search Controls -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-slate-50 border border-slate-200/60 p-4 rounded-2xl">
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center space-x-2">
+                  <label class="text-xs font-bold text-slate-700 whitespace-nowrap">Employee:</label>
+                  <select id="mgr-wfh-hist-filter-emp" onchange="renderMgrWfhHistory()" class="px-3 py-1.5 text-xs border border-slate-200 focus:outline-none rounded-xl bg-white font-medium text-slate-700">
+                    <option value="">All Employees</option>
+                  </select>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <label class="text-xs font-bold text-slate-700 whitespace-nowrap">Status:</label>
+                  <select id="mgr-wfh-hist-filter-status" onchange="renderMgrWfhHistory()" class="px-3 py-1.5 text-xs border border-slate-200 focus:outline-none rounded-xl bg-white font-medium text-slate-700">
+                    <option value="">All Statuses</option>
+                    <option value="approved">Approved / Taken</option>
+                    <option value="pending">Pending Review</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <label class="text-xs font-bold text-slate-700 whitespace-nowrap">Timeframe:</label>
+                  <select id="mgr-wfh-hist-filter-timeframe" onchange="renderMgrWfhHistory()" class="px-3 py-1.5 text-xs border border-slate-200 focus:outline-none rounded-xl bg-white font-medium text-slate-700">
+                    <option value="all">All Records</option>
+                    <option value="this_month">This Month</option>
+                    <option value="past_30">Past 30 Days</option>
+                    <option value="past_90">Past 90 Days</option>
+                  </select>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <input type="text" id="mgr-wfh-hist-search" placeholder="Search reason or date..." oninput="renderMgrWfhHistory()" class="px-3 py-1.5 text-xs border border-slate-200 focus:outline-none rounded-xl bg-white placeholder-slate-400 w-44">
+                </div>
+              </div>
+
+              <!-- Export CSV -->
+              <div>
+                <button onclick="exportWfhHistoryCsv()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold transition flex items-center shadow-2xs">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                  Export CSV
+                </button>
+              </div>
+            </div>
+
+            <!-- History Log Table -->
+            <div class="overflow-x-auto border border-slate-100 rounded-2xl shadow-2xs">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50/80 border-b border-slate-100 text-slate-400 text-[10px] font-bold tracking-wider uppercase">
+                    <th class="py-3 px-4">Employee</th>
+                    <th class="py-3 px-4">WFH Date / Duration</th>
+                    <th class="py-3 px-4 text-center">Days</th>
+                    <th class="py-3 px-4">Type</th>
+                    <th class="py-3 px-4">Reason / Notes</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-4">Date Logged</th>
+                    <th class="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="mgr-wfh-history-rows" class="text-sm font-medium text-slate-700 divide-y divide-slate-100">
+                  <!-- Dynamic history rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ================= SUB-VIEW 3: WEEKLY ROSTER & SCHEDULE ================= -->
+          <div id="mgr-wfh-view-weekly" class="space-y-6 hidden">
+            <!-- Action bar: Week navigation & Quick actions -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/70 p-4 rounded-2xl border border-slate-200/60">
+              <!-- Week selector -->
+              <div class="flex items-center space-x-2">
+                <button onclick="changeMgrWfhWeek(-1)" class="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition shadow-2xs" title="Previous Week">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+                <div class="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-center">
+                  <span id="mgr-wfh-week-label" class="text-xs font-bold text-slate-800">Week of ...</span>
+                  <span id="mgr-wfh-week-badge" class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-600">Current Week</span>
+                </div>
+                <button onclick="changeMgrWfhWeek(1)" class="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 transition shadow-2xs" title="Next Week">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+                <button onclick="changeMgrWfhWeek(0, true)" class="text-xs text-brandBlue font-semibold hover:underline ml-2">Reset to Today</button>
+              </div>
+
+              <!-- Action buttons -->
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openAssignWfhModal('__ALL__')" class="px-3.5 py-2 rounded-xl bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-xs font-bold transition flex items-center shadow-2xs">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                  </svg>
+                  Set WFH for All Employees
+                </button>
+                <button onclick="openAssignWfhModal()" class="px-3.5 py-2 rounded-xl bg-brandBlue hover:bg-brandBlue/90 text-white text-xs font-bold transition flex items-center shadow-xs">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                  </svg>
+                  Assign / Edit WFH Day
+                </button>
+              </div>
+            </div>
+
+            <!-- Pending Requests Section (Conditional) -->
+            <div id="mgr-wfh-pending-section" class="hidden">
+              <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
+                <div class="flex items-center justify-between mb-3">
+                  <div class="flex items-center space-x-2">
+                    <span class="p-1 rounded bg-amber-200 text-amber-800">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                      </svg>
+                    </span>
+                    <h4 class="text-xs font-bold text-amber-900">Pending Employee WFH Day-Change Requests</h4>
+                  </div>
+                  <span id="mgr-wfh-pending-count" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">0 Requests</span>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse bg-white rounded-xl overflow-hidden border border-amber-100">
+                    <thead>
+                      <tr class="bg-amber-100/40 text-amber-900 text-[10px] font-bold uppercase tracking-wider border-b border-amber-100">
+                        <th class="py-2 px-3">Employee</th>
+                        <th class="py-2 px-3">Requested Date</th>
+                        <th class="py-2 px-3">Reason / Details</th>
+                        <th class="py-2 px-3">Applied On</th>
+                        <th class="py-2 px-3 text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="mgr-wfh-pending-rows" class="text-xs divide-y divide-amber-50">
+                      <!-- Dynamic pending WFH rows -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Weekly Team Roster Table -->
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="text-xs font-bold text-slate-700">Team Weekly WFH Roster &amp; Allocation</h4>
+                <p class="text-[11px] text-slate-400">Strictly 1 WFH day per week per employee across all departments.</p>
+              </div>
+              
+              <div class="overflow-x-auto border border-slate-100 rounded-2xl shadow-2xs">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50/80 border-b border-slate-100 text-slate-400 text-[10px] font-bold tracking-wider uppercase">
+                      <th class="py-3 px-4">Employee</th>
+                      <th class="py-3 px-4">Department</th>
+                      <th class="py-3 px-4">Scheduled WFH Day</th>
+                      <th class="py-3 px-4">Weekly Quota</th>
+                      <th class="py-3 px-4">Notes / Policy Source</th>
+                      <th class="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mgr-wfh-roster-rows" class="text-sm font-medium text-slate-700 divide-y divide-slate-100">
+                    <!-- Dynamic roster rows -->
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
@@ -4791,17 +4957,538 @@
       return 'Recruitment';
     }
 
-    function renderMgrWfhTab() {
-      const allWfh = getAllWfhRecords();
+    // ============================================================
+    // WORK FROM HOME (WFH) TRACKER & HISTORY CONTROLLER (MANAGER)
+    // ============================================================
 
-      // Week range for selected offset
+    state.mgrWfhSubView = localStorage.getItem('pf_mgr_wfh_subview') || 'monthly';
+
+    function switchMgrWfhSubView(subview) {
+      state.mgrWfhSubView = subview;
+      localStorage.setItem('pf_mgr_wfh_subview', subview);
+
+      const views = ['monthly', 'history', 'weekly'];
+      views.forEach(v => {
+        const el = document.getElementById('mgr-wfh-view-' + v);
+        const btn = document.getElementById('mgr-wfh-subtab-' + v);
+        if (el) {
+          if (v === subview) el.classList.remove('hidden');
+          else el.classList.add('hidden');
+        }
+        if (btn) {
+          if (v === subview) {
+            btn.className = 'px-4 py-2 text-xs font-bold rounded-xl transition flex items-center space-x-2 bg-indigo-600 text-white shadow-xs';
+          } else {
+            btn.className = 'px-4 py-2 text-xs font-bold rounded-xl transition flex items-center space-x-2 bg-slate-100 text-slate-600 hover:bg-slate-200';
+          }
+        }
+      });
+
+      if (subview === 'monthly') renderMgrWfhMonthlyTracker();
+      else if (subview === 'history') renderMgrWfhHistory();
+      else if (subview === 'weekly') renderMgrWfhWeeklyRoster();
+    }
+
+    /** Top entry point when switching to WFH Tracker tab */
+    function renderMgrWfhTab() {
+      // 1. Update overall KPIs and sub-navigation counts
+      const allWfh = getAllWfhRecords();
+      const defaultUsers = ['anurag', 'sreedha', 'soumita', 'manohar', 'edyn', 'nishant'];
+      const allUsers = (state.managerData.time_logs || []).map(l => (l.username || '').toLowerCase());
+      const devUsers = (state.devUsers || []).map(u => (u.username || '').toLowerCase());
+      const combinedUsers = [...new Set([...defaultUsers, ...allUsers, ...devUsers])].filter(u => u && u !== 'hana' && u !== 'sai' && u !== 'mohana');
+
+      const pendingAll = allWfh.filter(r => (r.status || '').toLowerCase() === 'pending');
+      const kpiTotal = document.getElementById('mgr-wfh-kpi-total');
+      if (kpiTotal) kpiTotal.innerText = combinedUsers.length || 6;
+      const kpiPending = document.getElementById('mgr-wfh-kpi-pending');
+      if (kpiPending) kpiPending.innerText = pendingAll.length;
+
+      const pendingBadge = document.getElementById('mgr-wfh-pending-badge');
+      if (pendingBadge) {
+        if (pendingAll.length > 0) {
+          pendingBadge.innerText = pendingAll.length;
+          pendingBadge.classList.remove('hidden');
+        } else {
+          pendingBadge.classList.add('hidden');
+        }
+      }
+
+      const histCountBadge = document.getElementById('mgr-wfh-history-count-badge');
+      if (histCountBadge) histCountBadge.innerText = allWfh.length;
+
+      // 2. Render active sub-view
+      switchMgrWfhSubView(state.mgrWfhSubView || 'monthly');
+    }
+
+    /** Get active users list for Recruitment and Sensitization */
+    function getActiveTeamMembers() {
+      const defaultUsers = ['anurag', 'sreedha', 'soumita', 'manohar', 'edyn', 'nishant'];
+      const allUsers = (state.managerData.time_logs || []).map(l => (l.username || '').toLowerCase());
+      const devUsers = (state.devUsers || []).map(u => (u.username || '').toLowerCase());
+      const combined = [...new Set([...defaultUsers, ...allUsers, ...devUsers])].filter(u => u && u !== 'hana' && u !== 'sai' && u !== 'mohana');
+
+      const sortOrder = ['anurag', 'sreedha', 'soumita', 'manohar', 'edyn', 'nishant'];
+      combined.sort((a, b) => {
+        const ia = sortOrder.indexOf(a);
+        const ib = sortOrder.indexOf(b);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return a.localeCompare(b);
+      });
+      return combined;
+    }
+
+    /** Helper: Calculate all WFH dates taken by an employee in a given month (YYYY-MM) */
+    function getEmployeeMonthWfh(username, monthStr) {
+      const allWfh = getAllWfhRecords();
+      const u = (username || '').toLowerCase().trim();
+      const targetMonth = monthStr || getCurrentMonthString();
+      const parts = targetMonth.split('-');
+      const year = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10);
+
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const monthStart = new Date(year, month - 1, 1);
+      const monthEnd = new Date(year, month - 1, daysInMonth);
+
+      // Find all explicit approved/pending records for this user
+      const userRecs = allWfh.filter(r => 
+        (r.username || '').toLowerCase().trim() === u &&
+        (r.status || '').toLowerCase() !== 'rejected' &&
+        (r.status || '').toLowerCase() !== 'cancelled'
+      );
+
+      const takenDates = {};
+
+      userRecs.forEach(r => {
+        const sStr = (r.start_date || '').trim();
+        const eStr = (r.end_date || sStr).trim();
+        if (!sStr) return;
+
+        const s = new Date(sStr + 'T12:00:00');
+        const e = new Date(eStr + 'T12:00:00');
+        const isDuration = (sStr !== eStr);
+
+        let curr = new Date(s);
+        while (curr <= e) {
+          const dStr = dateToStr(curr);
+          if (dStr.startsWith(targetMonth)) {
+            const dayOfWeek = curr.getDay();
+            if (dayOfWeek !== 0 && dayOfWeek !== 6 || isDuration) {
+              takenDates[dStr] = {
+                date: dStr,
+                dayName: curr.toLocaleDateString('en-IN', { weekday: 'short' }),
+                type: isDuration ? 'duration' : 'custom_swap',
+                reason: r.reason || (isDuration ? 'Special Duration' : 'Assigned/Requested Day'),
+                status: (r.status || 'approved').toLowerCase(),
+                request_id: r.request_id,
+                isDuration: isDuration
+              };
+            }
+          }
+          curr.setDate(curr.getDate() + 1);
+        }
+      });
+
+      // Wednesday default policy check for weeks without an override
+      let d = new Date(monthStart);
+      while (d <= monthEnd) {
+        if (d.getDay() === 3) { // Wednesday
+          const wedMon = new Date(d);
+          wedMon.setDate(d.getDate() - 2);
+          const wedSun = new Date(d);
+          wedSun.setDate(d.getDate() + 4);
+          const monStr = dateToStr(wedMon);
+          const sunStr = dateToStr(wedSun);
+
+          let hasExplicitInWeek = false;
+          userRecs.forEach(r => {
+            const sStr = (r.start_date || '').trim();
+            const eStr = (r.end_date || sStr).trim();
+            if (sStr <= sunStr && eStr >= monStr) {
+              hasExplicitInWeek = true;
+            }
+          });
+
+          const dStr = dateToStr(d);
+          if (!hasExplicitInWeek && !takenDates[dStr]) {
+            takenDates[dStr] = {
+              date: dStr,
+              dayName: 'Wed',
+              type: 'policy_default',
+              reason: 'Standard Policy (Wednesday)',
+              status: 'approved',
+              request_id: null,
+              isDuration: false
+            };
+          }
+        }
+        d.setDate(d.getDate() + 1);
+      }
+
+      return Object.values(takenDates).sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    // ============================================================
+    // 1. MONTHLY WFH TRACKER (EXACTLY LIKE LEAVES TRACKER)
+    // ============================================================
+
+    function changeMgrWfhMonth(delta, isReset = false) {
+      const input = document.getElementById('mgr-wfh-month');
+      if (!input) return;
+
+      if (isReset) {
+        input.value = getCurrentMonthString();
+      } else {
+        const cur = input.value || getCurrentMonthString();
+        const parts = cur.split('-');
+        let y = parseInt(parts[0], 10);
+        let m = parseInt(parts[1], 10) + delta;
+        if (m < 1) { m = 12; y--; }
+        if (m > 12) { m = 1; y++; }
+        input.value = `${y}-${String(m).padStart(2, '0')}`;
+      }
+      renderMgrWfhMonthlyTracker();
+    }
+
+    function renderMgrWfhMonthlyTracker() {
+      const monthInput = document.getElementById('mgr-wfh-month');
+      if (!monthInput.value) {
+        monthInput.value = localStorage.getItem('pf_mgr_wfh_month') || getCurrentMonthString();
+      }
+      const selectedMonth = monthInput.value;
+      localStorage.setItem('pf_mgr_wfh_month', selectedMonth);
+
+      const deptFilter = document.getElementById('mgr-wfh-month-filter-dept')?.value || '';
+      const tbody = document.getElementById('mgr-wfh-monthly-rows');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      const team = getActiveTeamMembers();
+      let totalTeamWfhDaysInMonth = 0;
+
+      const filteredTeam = team.filter(u => {
+        if (!deptFilter) return true;
+        const dept = getEmployeeDepartment(u);
+        return dept.toLowerCase().includes(deptFilter.toLowerCase());
+      });
+
+      if (filteredTeam.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-400 text-xs italic">No employees found for ${deptFilter || 'this selection'}.</td></tr>`;
+        return;
+      }
+
+      filteredTeam.forEach(username => {
+        const dept = getEmployeeDepartment(username);
+        let deptBadge = `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-50 text-brandBlue border border-blue-100">${dept}</span>`;
+        if (dept.includes('Sensitization')) {
+          deptBadge = `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-purple-50 text-brandPurple border border-purple-100">Sensitization</span>`;
+        } else if (dept.includes('Manager')) {
+          deptBadge = `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100 font-bold">${dept}</span>`;
+        }
+
+        const daysList = getEmployeeMonthWfh(username, selectedMonth);
+        totalTeamWfhDaysInMonth += daysList.length;
+
+        // Visual Date Chips
+        let chipsHtml = '';
+        if (daysList.length === 0) {
+          chipsHtml = `<span class="text-xs text-slate-400 italic">No WFH recorded for this month</span>`;
+        } else {
+          chipsHtml = `<div class="flex flex-wrap gap-1.5 max-w-xl">`;
+          daysList.forEach(item => {
+            const fDate = friendlyDate(item.date);
+            let chipClass = 'bg-blue-50 text-blue-700 border-blue-200';
+            let title = `${item.date} (${item.dayName}) - ${item.reason}`;
+            let icon = '';
+
+            if (item.type === 'duration') {
+              chipClass = 'bg-indigo-100 text-indigo-800 border-indigo-200 font-bold';
+              icon = '<span class="mr-1 text-[9px] font-bold">RANGE</span>';
+            } else if (item.type === 'custom_swap') {
+              chipClass = 'bg-purple-50 text-purple-700 border-purple-200 font-semibold';
+              icon = '<span class="mr-1 text-[9px] font-bold">SWAP</span>';
+            }
+
+            chipsHtml += `
+              <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] border ${chipClass} shadow-2xs" title="${title}">
+                ${icon}${fDate}
+              </span>`;
+          });
+          chipsHtml += `</div>`;
+        }
+
+        // Policy Compliance & Quota Status
+        let statusBadge = '';
+        const hasDuration = daysList.some(d => d.type === 'duration');
+        if (hasDuration) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">â­ Duration Approved</span>`;
+        } else if (daysList.length >= 4) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-green-50 text-green-700 border border-green-200">âœ… Standard (${daysList.length} wks)</span>`;
+        } else if (daysList.length > 0) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">${daysList.length} Day${daysList.length > 1 ? 's' : ''} Taken</span>`;
+        } else {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">None Recorded</span>`;
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/60 transition';
+        tr.innerHTML = `
+          <td class="py-3 px-4">
+            <div class="flex items-center space-x-2.5">
+              <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white font-bold text-xs flex items-center justify-center uppercase shadow-2xs">
+                ${username.slice(0, 2)}
+              </div>
+              <div>
+                <span class="font-bold capitalize text-slate-800">${username}</span>
+                <span class="block text-[10px] text-slate-400">PeriFerry Staff</span>
+              </div>
+            </div>
+          </td>
+          <td class="py-3 px-4">${deptBadge}</td>
+          <td class="py-3 px-4 text-center">
+            <span class="inline-flex items-center justify-center px-3 py-1 rounded-xl text-xs font-black bg-indigo-50 text-indigo-800 border border-indigo-100">
+              ${daysList.length} Day${daysList.length !== 1 ? 's' : ''}
+            </span>
+          </td>
+          <td class="py-3 px-4">${chipsHtml}</td>
+          <td class="py-3 px-4 text-center">${statusBadge}</td>
+          <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+            <button onclick="openAssignWfhModal('${username}', null, '${selectedMonth}-01')" class="px-2.5 py-1 text-[11px] font-bold bg-slate-100 hover:bg-brandBlue hover:text-white rounded-lg transition" title="Assign or change WFH day">
+              + Assign
+            </button>
+            <button onclick="viewEmployeeWfhHistory('${username}')" class="px-2.5 py-1 text-[11px] font-bold bg-slate-100 hover:bg-purple-600 hover:text-white rounded-lg transition" title="View historical logs">
+              ðŸ“œ Logs
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Update KPI
+      const kpiScheduled = document.getElementById('mgr-wfh-kpi-scheduled');
+      if (kpiScheduled) kpiScheduled.innerText = totalTeamWfhDaysInMonth;
+      const kpiSub = document.getElementById('mgr-wfh-kpi-scheduled-sub');
+      if (kpiSub) {
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const p = selectedMonth.split('-');
+        const mName = monthNames[parseInt(p[1], 10) - 1] || selectedMonth;
+        kpiSub.innerText = `Recorded in ${mName} ${p[0]}`;
+      }
+    }
+
+    /** Quick jump to employee history from monthly tracker */
+    function viewEmployeeWfhHistory(username) {
+      switchMgrWfhSubView('history');
+      const empSelect = document.getElementById('mgr-wfh-hist-filter-emp');
+      if (empSelect) {
+        empSelect.value = (username || '').toLowerCase();
+        renderMgrWfhHistory();
+      }
+    }
+
+    // ============================================================
+    // 2. PAST WFH HISTORY & AUDIT LOGS (LIKE LEAVE REQUESTS LOG)
+    // ============================================================
+
+    function renderMgrWfhHistory() {
+      const allWfh = getAllWfhRecords();
+      const team = getActiveTeamMembers();
+
+      // Populate employee filter dropdown if needed
+      const empFilter = document.getElementById('mgr-wfh-hist-filter-emp');
+      if (empFilter && empFilter.options.length <= 1) {
+        team.forEach(u => {
+          const dept = getEmployeeDepartment(u);
+          const opt = document.createElement('option');
+          opt.value = u;
+          opt.text = `${u.charAt(0).toUpperCase() + u.slice(1)} (${dept})`;
+          empFilter.appendChild(opt);
+        });
+      }
+
+      const selectedEmp = empFilter?.value?.toLowerCase() || '';
+      const selectedStatus = document.getElementById('mgr-wfh-hist-filter-status')?.value?.toLowerCase() || '';
+      const selectedTimeframe = document.getElementById('mgr-wfh-hist-filter-timeframe')?.value || 'all';
+      const searchText = document.getElementById('mgr-wfh-hist-search')?.value?.trim().toLowerCase() || '';
+
+      const tbody = document.getElementById('mgr-wfh-history-rows');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      // Date timeframe filters
+      const today = new Date();
+      const todayStr = dateToStr(today);
+      const curMonth = getCurrentMonthString();
+      const d30 = new Date(); d30.setDate(d30.getDate() - 30);
+      const d30Str = dateToStr(d30);
+      const d90 = new Date(); d90.setDate(d90.getDate() - 90);
+      const d90Str = dateToStr(d90);
+
+      // Filter records
+      let filtered = allWfh.filter(r => {
+        const u = (r.username || '').toLowerCase().trim();
+        if (selectedEmp && u !== selectedEmp) return false;
+
+        const st = (r.status || 'pending').toLowerCase();
+        if (selectedStatus && st !== selectedStatus) return false;
+
+        const sDate = (r.start_date || '').trim();
+        if (selectedTimeframe === 'this_month' && !sDate.startsWith(curMonth)) return false;
+        if (selectedTimeframe === 'past_30' && sDate < d30Str) return false;
+        if (selectedTimeframe === 'past_90' && sDate < d90Str) return false;
+
+        if (searchText) {
+          const combinedSearch = `${u} ${r.reason || ''} ${sDate} ${r.end_date || ''} ${getEmployeeDepartment(u)}`.toLowerCase();
+          if (!combinedSearch.includes(searchText)) return false;
+        }
+
+        return true;
+      });
+
+      // Sort chronological descending (latest first)
+      filtered.sort((a, b) => (b.start_date || '').localeCompare(a.start_date || ''));
+
+      // Update badge count
+      const histCountBadge = document.getElementById('mgr-wfh-history-count-badge');
+      if (histCountBadge) histCountBadge.innerText = filtered.length;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-slate-400 text-xs italic">No WFH historical records match the selected filters.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(r => {
+        const dept = getEmployeeDepartment(r.username);
+        const isDuration = r.start_date !== (r.end_date || r.start_date);
+        
+        // Calculate days count
+        let daysCount = 1;
+        if (isDuration && r.start_date && r.end_date) {
+          const s = new Date(r.start_date + 'T12:00:00');
+          const e = new Date(r.end_date + 'T12:00:00');
+          const diffTime = Math.abs(e - s);
+          daysCount = Math.round(diffTime / (1000 * 60 * 60 * 24)) + 1;
+        }
+
+        const dateLabel = isDuration
+          ? `<div class="font-bold text-indigo-700">${friendlyDate(r.start_date)} Ã¢â‚¬â€œ ${friendlyDate(r.end_date)}</div><span class="text-[10px] text-slate-400">Duration Range</span>`
+          : `<div>${friendlyDate(r.start_date)} <span class="text-slate-400 font-normal">(${dayName(r.start_date)})</span></div>`;
+
+        let typeBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100">Standard Wed</span>`;
+        if (isDuration) {
+          typeBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">Special Duration</span>`;
+        } else if (dayName(r.start_date) !== 'Wednesday') {
+          typeBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-100">Day Swap</span>`;
+        }
+
+        const statusHtml = wfhStatusBadge(r.status);
+        const loggedDate = (r.created_at || '').split('T')[0] || '-';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/60 transition';
+        tr.innerHTML = `
+          <td class="py-3 px-4">
+            <span class="font-bold capitalize text-slate-800">${r.username}</span>
+            <span class="block text-[10px] text-slate-400">${dept}</span>
+          </td>
+          <td class="py-3 px-4">${dateLabel}</td>
+          <td class="py-3 px-4 text-center">
+            <span class="font-bold text-xs ${daysCount > 1 ? 'text-indigo-600' : 'text-slate-700'}">${daysCount} d</span>
+          </td>
+          <td class="py-3 px-4">${typeBadge}</td>
+          <td class="py-3 px-4 text-xs text-slate-600 max-w-xs truncate" title="${r.reason || '-'}">${r.reason || '-'}</td>
+          <td class="py-3 px-4">${statusHtml}</td>
+          <td class="py-3 px-4 text-xs text-slate-400">${loggedDate}</td>
+          <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+            <button onclick="openAssignWfhModal('${r.username}', '${r.request_id}', '${r.start_date}')" class="px-2.5 py-1 text-[11px] font-bold bg-slate-100 hover:bg-brandBlue hover:text-white rounded-lg transition">Edit</button>
+            <button onclick="cancelWfhRecord('${r.request_id}')" class="px-2.5 py-1 text-[11px] font-bold bg-red-50 hover:bg-red-600 hover:text-white text-red-600 rounded-lg transition" title="Cancel/revoke entry">Cancel</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    /** Cancel / revoke a WFH record with confirmation */
+    async function cancelWfhRecord(requestId) {
+      if (!requestId) return;
+      if (!confirm('Are you sure you want to cancel / revoke this WFH record?')) return;
+
+      toggleLoader(true);
+      const res = await callPython('api_request', {
+        action: 'save_wfh_schedule',
+        request_id: requestId,
+        status: 'cancelled'
+      });
+      toggleLoader(false);
+
+      if (res && res.success) {
+        alert('WFH record successfully cancelled.');
+        loadManagerData();
+      } else {
+        alert('Failed to cancel record: ' + (res.error || 'Network error'));
+      }
+    }
+
+    /** Export filtered WFH history to CSV file */
+    function exportWfhHistoryCsv() {
+      const allWfh = getAllWfhRecords();
+      const empFilter = document.getElementById('mgr-wfh-hist-filter-emp')?.value?.toLowerCase() || '';
+      const statusFilter = document.getElementById('mgr-wfh-hist-filter-status')?.value?.toLowerCase() || '';
+      const timeframeFilter = document.getElementById('mgr-wfh-hist-filter-timeframe')?.value || 'all';
+
+      let filtered = allWfh.filter(r => {
+        if (empFilter && (r.username || '').toLowerCase() !== empFilter) return false;
+        if (statusFilter && (r.status || '').toLowerCase() !== statusFilter) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        alert('No records to export with current filters.');
+        return;
+      }
+
+      let csv = 'Request ID,Employee,Department,Start Date,End Date,Day,Reason,Status,Created At\n';
+      filtered.forEach(r => {
+        const dept = getEmployeeDepartment(r.username);
+        const day = dayName(r.start_date);
+        const row = [
+          `"${r.request_id || ''}"`,
+          `"${r.username || ''}"`,
+          `"${dept}"`,
+          `"${r.start_date || ''}"`,
+          `"${r.end_date || r.start_date || ''}"`,
+          `"${day}"`,
+          `"${(r.reason || '').replace(/"/g, '""')}"`,
+          `"${r.status || ''}"`,
+          `"${r.created_at || ''}"`
+        ];
+        csv += row.join(',') + '\n';
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `PeriFerry_WFH_History_${dateToStr(new Date())}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // ============================================================
+    // 3. WEEKLY ROSTER & ASSIGNMENT VIEW
+    // ============================================================
+
+    function renderMgrWfhWeeklyRoster() {
+      const allWfh = getAllWfhRecords();
       const monday = getWeekStart(state.wfhWeekOffset);
       const sunday = new Date(monday); sunday.setDate(sunday.getDate() + 6);
       const monStr = dateToStr(monday);
       const sunStr = dateToStr(sunday);
-      const today = dateToStr(new Date());
 
-      // Update week navigation UI
       const weekLabel = document.getElementById('mgr-wfh-week-label');
       if (weekLabel) weekLabel.innerText = `Week of ${weekRangeLabel(monday)}`;
       const weekBadge = document.getElementById('mgr-wfh-week-badge');
@@ -4818,39 +5505,10 @@
         }
       }
 
-      // All active employees in Recruitment and Sensitization
-      const defaultUsers = ['anurag', 'sreedha', 'soumita', 'manohar', 'edyn', 'nishant'];
-      const allUsers = (state.managerData.time_logs || []).map(l => (l.username || '').toLowerCase());
-      const devUsers = (state.devUsers || []).map(u => (u.username || '').toLowerCase());
-      const combinedUsers = [...new Set([...defaultUsers, ...allUsers, ...devUsers])].filter(u => u && u !== 'hana' && u !== 'sai' && u !== 'mohana');
+      const team = getActiveTeamMembers();
+      const pendingAll = allWfh.filter(r => (r.status || '').toLowerCase() === 'pending');
 
-      // KPIs
-      const thisWeekApproved = allWfh.filter(r => {
-        const rStart = (r.start_date || '').trim();
-        const rEnd = (r.end_date || rStart).trim();
-        return (rStart <= sunStr && rEnd >= monStr) && r.status === 'approved';
-      });
-      const pendingAll = allWfh.filter(r => r.status === 'pending');
-
-      const kpiTotal = document.getElementById('mgr-wfh-kpi-total');
-      if (kpiTotal) kpiTotal.innerText = combinedUsers.length || 6;
-      const kpiScheduled = document.getElementById('mgr-wfh-kpi-scheduled');
-      if (kpiScheduled) kpiScheduled.innerText = thisWeekApproved.length;
-      const kpiPending = document.getElementById('mgr-wfh-kpi-pending');
-      if (kpiPending) kpiPending.innerText = pendingAll.length;
-
-      // Pending badge on WFH tab button
-      const pendingBadge = document.getElementById('mgr-wfh-pending-badge');
-      if (pendingBadge) {
-        if (pendingAll.length > 0) {
-          pendingBadge.innerText = pendingAll.length;
-          pendingBadge.classList.remove('hidden');
-        } else {
-          pendingBadge.classList.add('hidden');
-        }
-      }
-
-      // ---------- Pending Requests Section ----------
+      // Pending section
       const pendingSection = document.getElementById('mgr-wfh-pending-section');
       const pendingRows = document.getElementById('mgr-wfh-pending-rows');
       const pendingCount = document.getElementById('mgr-wfh-pending-count');
@@ -4862,7 +5520,7 @@
         pendingAll.forEach(r => {
           const isDur = r.start_date !== (r.end_date || r.start_date);
           const dateLabel = isDur
-            ? `<div class="font-bold text-indigo-700">${friendlyDate(r.start_date)} â€“ ${friendlyDate(r.end_date)}</div><span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-indigo-50 text-indigo-600 border border-indigo-100">Special Duration</span>`
+            ? `<div class="font-bold text-indigo-700">${friendlyDate(r.start_date)} Ã¢â‚¬â€œ ${friendlyDate(r.end_date)}</div><span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-indigo-50 text-indigo-600 border border-indigo-100">Special Duration</span>`
             : `<div>${friendlyDate(r.start_date)} <span class="text-slate-400">(${dayName(r.start_date)})</span></div>`;
 
           const dept = getEmployeeDepartment(r.username);
@@ -4887,30 +5545,13 @@
         pendingSection.classList.add('hidden');
       }
 
-      // ---------- Weekly Roster Table ----------
+      // Roster rows
       const rosterBody = document.getElementById('mgr-wfh-roster-rows');
       if (!rosterBody) return;
       rosterBody.innerHTML = '';
 
-      if (combinedUsers.length === 0) {
-        rosterBody.innerHTML = `<tr><td colspan="6" class="text-center py-5 text-slate-400 text-xs italic">No employees found.</td></tr>`;
-        return;
-      }
-
-      // Preferred order: Anurag (Manager), Sreedha, Soumita, Manohar, Edyn, Nishant
-      const sortOrder = ['anurag', 'sreedha', 'soumita', 'manohar', 'edyn', 'nishant'];
-      combinedUsers.sort((a, b) => {
-        const ia = sortOrder.indexOf(a);
-        const ib = sortOrder.indexOf(b);
-        if (ia !== -1 && ib !== -1) return ia - ib;
-        if (ia !== -1) return -1;
-        if (ib !== -1) return 1;
-        return a.localeCompare(b);
-      });
-
-      combinedUsers.forEach(username => {
-        // Find this week's WFH for this user (single or duration overlapping this week)
-        const userWfh = allWfh.filter(r => (r.username || '').toLowerCase() === username);
+      team.forEach(username => {
+        const userWfh = allWfh.filter(r => (r.username || '').toLowerCase() === username && (r.status || '').toLowerCase() !== 'cancelled');
         const thisWeekRecord = userWfh.find(r => {
           const rStart = (r.start_date || '').trim();
           const rEnd = (r.end_date || rStart).trim();
@@ -4926,20 +5567,20 @@
           const isDur = thisWeekRecord.start_date !== (thisWeekRecord.end_date || thisWeekRecord.start_date);
           const statusBadge = wfhStatusBadge(thisWeekRecord.status);
           const dayLabel = isDur
-            ? `Duration: ${friendlyDate(thisWeekRecord.start_date)} â€“ ${friendlyDate(thisWeekRecord.end_date)}`
+            ? `Duration: ${friendlyDate(thisWeekRecord.start_date)} Ã¢â‚¬â€œ ${friendlyDate(thisWeekRecord.end_date)}`
             : `${dayName(thisWeekRecord.start_date)} (${thisWeekRecord.start_date})`;
-          
+
           wfhDayCell = `<div class="flex items-center space-x-2"><span class="font-semibold text-slate-800">${dayLabel}</span>${statusBadge}</div>`;
           quotaCell = isDur
             ? `<span class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100">Special Duration</span>`
             : `<span class="text-xs font-semibold ${thisWeekRecord.status === 'approved' ? 'text-green-600' : 'text-amber-600'}">1/1 day</span>`;
           notesCell = thisWeekRecord.reason || (thisWeekRecord.status === 'approved' ? 'Manager Assigned' : 'Change Requested');
-          actionsCell = `<button onclick="openAssignWfhModal('${username}', '${thisWeekRecord.request_id}')" class="px-2.5 py-1 text-[10px] font-bold bg-slate-100 hover:bg-brandBlue hover:text-white rounded-lg transition">Edit</button>`;
+          actionsCell = `<button onclick="openAssignWfhModal('${username}', '${thisWeekRecord.request_id}', '${thisWeekRecord.start_date}')" class="px-2.5 py-1 text-[10px] font-bold bg-slate-100 hover:bg-brandBlue hover:text-white rounded-lg transition">Edit</button>`;
         } else {
-          wfhDayCell = `<span class="text-slate-400 italic text-xs">Not explicitly assigned â€” Wednesday applies</span>`;
-          quotaCell = `<span class="text-xs font-semibold text-slate-400">0/1 day</span>`;
-          notesCell = `<span class="text-slate-400 text-xs">Policy default (Wednesday)</span>`;
-          actionsCell = `<button onclick="openAssignWfhModal('${username}', null)" class="px-2.5 py-1 text-[10px] font-bold bg-indigo-50 hover:bg-brandBlue hover:text-white text-indigo-700 rounded-lg transition">Assign</button>`;
+          wfhDayCell = `<span class="text-slate-400 italic text-xs">Not explicitly assigned Ã¢â‚¬â€ Wednesday applies</span>`;
+          quotaCell = `<span class="text-xs text-slate-400">0/1 custom</span>`;
+          notesCell = `<span class="text-slate-400">Default Policy (Wed)</span>`;
+          actionsCell = `<button onclick="openAssignWfhModal('${username}')" class="px-2.5 py-1 text-[10px] font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-600 hover:text-white rounded-lg transition">+ Assign</button>`;
         }
 
         const dept = getEmployeeDepartment(username);
@@ -5002,7 +5643,7 @@
       }
     }
 
-    function openAssignWfhModal(prefilledUsername = '', existingRequestId = null) {
+    function openAssignWfhModal(prefilledUsername = '', existingRequestId = null, targetDate = null) {
       const select = document.getElementById('modal-wfh-emp-select');
       const defaultUsers = ['anurag', 'sreedha', 'soumita', 'manohar', 'edyn', 'nishant'];
       const allUsers = (state.managerData.time_logs || []).map(l => (l.username || '').toLowerCase());
@@ -5031,16 +5672,19 @@
         });
       }
 
-      // Pre-fill date with Wednesday of selected week
-      const monday = getWeekStart(state.wfhWeekOffset);
-      const wednesday = new Date(monday);
-      wednesday.setDate(monday.getDate() + 2);
-      const wednesdayStr = dateToStr(wednesday);
+      // Pre-fill date with targetDate or Wednesday of selected week
+      let prefillDate = targetDate;
+      if (!prefillDate) {
+        const monday = getWeekStart(state.wfhWeekOffset);
+        const wednesday = new Date(monday);
+        wednesday.setDate(monday.getDate() + 2);
+        prefillDate = dateToStr(wednesday);
+      }
 
       const sDateInput = document.getElementById('modal-wfh-date');
       const eDateInput = document.getElementById('modal-wfh-end-date');
-      if (sDateInput) sDateInput.value = wednesdayStr;
-      if (eDateInput) eDateInput.value = wednesdayStr;
+      if (sDateInput) sDateInput.value = prefillDate;
+      if (eDateInput) eDateInput.value = prefillDate;
 
       // Store existing request id for update
       const modal = document.getElementById('modal-assign-wfh');
