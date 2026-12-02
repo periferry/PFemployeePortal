@@ -203,7 +203,7 @@
         <!-- Status indicator -->
         <div id="header-status-badge" class="flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-red-50 text-red-600 border border-red-100">
           <span class="h-2 w-2 rounded-full bg-red-500 mr-2 animate-pulse"></span>
-          Logged Out
+          Shift: Off Duty
         </div>
         <!-- User Pill -->
         <div class="flex items-center space-x-2 bg-slate-100/80 px-3 py-1.5 rounded-xl border border-slate-200/50">
@@ -277,7 +277,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Password</label>
-            <input type="password" id="login-password" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brandBlue focus:border-transparent text-sm transition duration-200">
+            <input type="password" id="login-password" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brandBlue focus:border-transparent text-sm transition duration-200">
           </div>
           
           <!-- Error message container -->
@@ -310,23 +310,23 @@
           <h2 class="text-xl font-bold text-slate-800">Hello, <span class="employee-name text-brandBlue">Employee</span></h2>
           <p class="text-xs text-slate-500 mt-0.5">Let's log your attendance and organize your daily plan.</p>
         </div>
-        <!-- Status & Log buttons -->
+        <!-- Status & Shift buttons -->
         <div class="flex items-center space-x-3">
           <div id="attendance-session-timer" class="hidden text-right mr-2">
-            <span class="block text-[10px] text-slate-400 font-bold uppercase">Time Logged-In</span>
+            <span class="block text-[10px] text-slate-400 font-bold uppercase">Shift Duration</span>
             <span id="session-duration" class="text-sm font-bold text-brandPurple">00:00:00</span>
           </div>
-          <button id="btn-checkin" onclick="toggleAttendance('login')" class="px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-brandBlue hover:bg-brandBlue/90 transition shadow-md shadow-brandBlue/10 flex items-center">
+          <button id="btn-checkin" onclick="toggleAttendance('login')" title="Start Work Shift" class="px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-brandBlue hover:bg-brandBlue/90 transition shadow-md shadow-brandBlue/10 flex items-center">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
             </svg>
-            Log In
+            Clock In (Start Shift)
           </button>
-          <button id="btn-checkout" onclick="toggleAttendance('logout')" class="px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-red-600 hover:bg-red-700 transition shadow-md shadow-red-600/10 flex items-center hidden">
+          <button id="btn-checkout" onclick="toggleAttendance('logout')" title="End Work Shift" class="px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-red-600 hover:bg-red-700 transition shadow-md shadow-red-600/10 flex items-center hidden">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
             </svg>
-            Log Out
+            Clock Out (End Shift)
           </button>
           
           <button id="btn-back-to-portal-sel" onclick="backToDashboardSelection()" class="px-4 py-2.5 rounded-xl font-medium text-xs text-brandPurple bg-brandPurple/5 border border-brandPurple/10 hover:bg-brandPurple/10 transition hidden">
@@ -337,12 +337,12 @@
 
       <!-- Quick Section Navigation Bar -->
       <div class="flex items-center space-x-2 overflow-x-auto pb-1 text-xs">
-        <a href="#plan-day-section" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 font-medium hover:border-brandBlue hover:text-brandBlue transition shadow-2xs whitespace-nowrap">ðŸ“‹ Daily Plan</a>
+        <a href="#plan-day-section" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 font-medium hover:border-brandBlue hover:text-brandBlue transition shadow-2xs whitespace-nowrap">📋 Daily Plan</a>
         <a href="#emp-wfh-section" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold hover:opacity-95 transition shadow-xs whitespace-nowrap flex items-center space-x-1.5">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
           </svg>
-          <span>ðŸ  WFH Planner</span>
+          <span>🏠 WFH Planner</span>
         </a>
       </div>
 
@@ -565,7 +565,8 @@
                   <th class="pb-2 px-4">Type</th>
                   <th class="pb-2 px-4">Reason</th>
                   <th class="pb-2 px-4">Status</th>
-                  <th class="pb-2 pl-4 text-right">Applied On</th>
+                  <th class="pb-2 px-4 text-right">Applied On</th>
+                  <th class="pb-2 pl-4 text-right">Action</th>
                 </tr>
               </thead>
               <tbody id="emp-leave-request-rows" class="text-xs font-medium text-slate-700 divide-y divide-slate-100">
@@ -607,10 +608,10 @@
             <div class="text-xs space-y-1">
               <p class="font-bold text-slate-800">PeriFerry Work From Home (WFH) Guidelines</p>
               <ul class="text-slate-600 space-y-1 list-disc list-inside text-[11px] leading-relaxed">
-                <li><span class="font-semibold text-slate-700">Weekly Allowance:</span> Maximum <strong>1 day WFH per week</strong> (Monday â€“ Friday) across all teams (Recruitment and Sensitization). In special or rare cases, a date duration may be requested with manager permission.</li>
+                <li><span class="font-semibold text-slate-700">Weekly Allowance:</span> Maximum <strong>1 day WFH per week</strong> (Monday – Friday) across all teams (Recruitment and Sensitization). In special or rare cases, a date duration may be requested with manager permission.</li>
                 <li><span class="font-semibold text-slate-700">Standard Default Day:</span> <strong>Wednesday</strong> is the organization-wide default WFH day unless customized by your manager.</li>
                 <li><span class="font-semibold text-slate-700">Day Change Flexibility:</span> Need to change your WFH day for a specific week? Submit a request below with prior manager permission.</li>
-                <li><span class="font-semibold text-slate-700">Non-Leave Status:</span> WFH is regular full duty â€” it <strong>never</strong> deducts from your Casual Leave (CL) or Medical Leave (ML) balance.</li>
+                <li><span class="font-semibold text-slate-700">Non-Leave Status:</span> WFH is regular full duty — it <strong>never</strong> deducts from your Casual Leave (CL) or Medical Leave (ML) balance.</li>
               </ul>
             </div>
           </div>
@@ -651,6 +652,7 @@
                       <th class="py-2.5 px-3">Day</th>
                       <th class="py-2.5 px-3">Type / Reason</th>
                       <th class="py-2.5 px-3">Status</th>
+                      <th class="py-2.5 px-3 text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody id="emp-wfh-history-rows" class="text-xs font-medium text-slate-700 divide-y divide-slate-100">
@@ -1412,7 +1414,7 @@
         </div>
 
         <div id="modal-wfh-banner" class="p-3 rounded-xl bg-blue-50/70 border border-blue-100 text-[11px] text-blue-800">
-          ðŸ’¡ <strong>Policy Check:</strong> WFH is regular full duty â€” it does NOT deduct from any employee leave balances.
+          💡 <strong>Policy Check:</strong> WFH is regular full duty — it does NOT deduct from any employee leave balances.
         </div>
       </div>
       
@@ -1620,6 +1622,22 @@
       return text ? JSON.parse(text) : null;
     }
 
+    // Resolve canonical username casing from Supabase users table to prevent foreign key mismatches
+    async function resolveCanonicalUsername(inputUsername) {
+      const trimmed = (inputUsername || '').trim();
+      if (!trimmed) return '';
+      try {
+        const matches = await supabaseFetch(`/users?username=ilike.${encodeURIComponent(trimmed)}`);
+        if (matches && matches.length > 0) {
+          const exact = matches.find(u => u.username === trimmed);
+          return exact ? exact.username : matches[0].username;
+        }
+      } catch (e) {
+        console.warn("Canonical username lookup failed:", e);
+      }
+      return trimmed;
+    }
+
     // Call Python backend wrapper safely & maintain real-time Dual-Sync with Supabase + Google Sheets
     async function callPython(method, arg = null) {
       if (method === 'get_config') {
@@ -1673,14 +1691,15 @@
             const now = new Date().toISOString();
             
             if (type === 'login') {
-              const active = await supabaseFetch(`/time_logs?username=ilike.${arg.username}&date=eq.${today}&logout_time=is.null`);
+              const canonicalUsername = await resolveCanonicalUsername(arg.username);
+              const active = await supabaseFetch(`/time_logs?username=ilike.${encodeURIComponent(canonicalUsername)}&date=eq.${today}&logout_time=is.null`);
               if (active && active.length > 0) {
                 return { success: false, error: "You are already logged in." };
               }
               await supabaseFetch('/time_logs', {
                 method: 'POST',
                 body: JSON.stringify({
-                  username: arg.username,
+                  username: canonicalUsername,
                   date: today,
                   login_time: now,
                   logout_time: null,
@@ -1740,7 +1759,8 @@
           } else if (action === 'save_summary') {
             const today = getLocalDateString();
             const now = new Date().toISOString();
-            const existing = await supabaseFetch(`/daily_summaries?username=ilike.${arg.username}&date=eq.${today}`);
+            const canonicalUsername = await resolveCanonicalUsername(arg.username);
+            const existing = await supabaseFetch(`/daily_summaries?username=ilike.${encodeURIComponent(canonicalUsername)}&date=eq.${today}`);
             if (existing && existing.length > 0) {
               await supabaseFetch(`/daily_summaries?id=eq.${existing[0].id}`, {
                 method: 'PATCH',
@@ -1750,7 +1770,7 @@
               await supabaseFetch('/daily_summaries', {
                 method: 'POST',
                 body: JSON.stringify({
-                  username: arg.username,
+                  username: canonicalUsername,
                   date: today,
                   summary: arg.summary,
                   created_at: now
@@ -1764,12 +1784,13 @@
             const now = new Date().toISOString();
             const added = [];
             const tasksList = arg.tasks || [];
+            const canonicalUsername = await resolveCanonicalUsername(arg.username);
             
             const payload = tasksList.map(title => {
               const taskId = 'TSK-' + Math.floor(Math.random() * 1000000);
               const taskObj = {
                 task_id: taskId,
-                username: arg.username.trim().toLowerCase(),
+                username: canonicalUsername,
                 date: today,
                 title: title,
                 status: 'todo',
@@ -1861,16 +1882,17 @@
             const updates = arg.updates || [];
             for (let i = 0; i < updates.length; i++) {
               const item = updates[i];
-              const u = (item.username || '').trim().toLowerCase();
+              const rawU = (item.username || '').trim();
               const m = (item.month || '').trim();
               const cl = parseFloat(item.casual_leaves) || 0;
               const ml = parseFloat(item.medical_leaves) || 0;
               
-              if (!u || !m) continue;
+              if (!rawU || !m) continue;
+              const u = await resolveCanonicalUsername(rawU);
               
-              const existing = await supabaseFetch(`/leaves?username=ilike.${u}&month=eq.${m}`);
+              const existing = await supabaseFetch(`/leaves?username=ilike.${encodeURIComponent(u)}&month=eq.${m}`);
               if (existing && existing.length > 0) {
-                await supabaseFetch(`/leaves?username=ilike.${u}&month=eq.${m}`, {
+                await supabaseFetch(`/leaves?username=ilike.${encodeURIComponent(u)}&month=eq.${m}`, {
                   method: 'PATCH',
                   body: JSON.stringify({
                     casual_leaves: cl,
@@ -1894,11 +1916,12 @@
           } else if (action === 'apply_leave') {
             const id = (arg.leave_type === 'wfh' ? 'WFH-' : 'REQ-') + Math.floor(Math.random() * 1000000);
             const now = new Date().toISOString();
+            const canonicalUsername = await resolveCanonicalUsername(arg.username);
             await supabaseFetch('/leave_requests', {
               method: 'POST',
               body: JSON.stringify({
                 request_id: id,
-                username: arg.username,
+                username: canonicalUsername,
                 start_date: arg.start_date,
                 end_date: arg.end_date,
                 leave_type: arg.leave_type,
@@ -1910,7 +1933,7 @@
             return { success: true };
             
           } else if (action === 'save_wfh_schedule') {
-            const username = (arg.username || '').trim().toLowerCase();
+            const rawUsername = (arg.username || '').trim();
             const startDate = (arg.start_date || arg.date || '').trim();
             const endDate = (arg.end_date || startDate).trim();
             const reason = (arg.reason || 'Manager Scheduled WFH').trim();
@@ -1918,7 +1941,23 @@
             const requestId = arg.request_id || ('WFH-' + Math.floor(Math.random() * 1000000));
             const now = new Date().toISOString();
             
-            const existing = await supabaseFetch(`/leave_requests?username=ilike.${username}&leave_type=eq.wfh&start_date=eq.${startDate}`);
+            if (arg.request_id) {
+              const byId = await supabaseFetch(`/leave_requests?request_id=eq.${encodeURIComponent(arg.request_id)}`);
+              if (byId && byId.length > 0) {
+                const patchBody = { status: status };
+                if (endDate) patchBody.end_date = endDate;
+                if (arg.reason) patchBody.reason = reason;
+                if (arg.manager_comments !== undefined) patchBody.manager_comments = arg.manager_comments || '';
+                await supabaseFetch(`/leave_requests?request_id=eq.${encodeURIComponent(arg.request_id)}`, {
+                  method: 'PATCH',
+                  body: JSON.stringify(patchBody)
+                });
+                return { success: true };
+              }
+            }
+
+            const username = await resolveCanonicalUsername(rawUsername);
+            const existing = await supabaseFetch(`/leave_requests?username=ilike.${encodeURIComponent(username)}&leave_type=eq.wfh&start_date=eq.${startDate}`);
             if (existing && existing.length > 0) {
               await supabaseFetch(`/leave_requests?request_id=eq.${existing[0].request_id}`, {
                 method: 'PATCH',
@@ -1945,6 +1984,22 @@
                 })
               });
             }
+            return { success: true };
+            
+          } else if (action === 'withdraw_request') {
+            const requestId = arg.request_id;
+            const requests = await supabaseFetch(`/leave_requests?request_id=eq.${encodeURIComponent(requestId)}`);
+            if (!requests || requests.length === 0) {
+              return { success: false, error: "Request not found." };
+            }
+            const req = requests[0];
+            if ((req.status || '').toLowerCase() !== 'pending') {
+              return { success: false, error: "Only pending requests can be withdrawn." };
+            }
+            await supabaseFetch(`/leave_requests?request_id=eq.${encodeURIComponent(requestId)}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ status: 'cancelled' })
+            });
             return { success: true };
             
           } else if (action === 'update_leave_request_status') {
@@ -1983,12 +2038,12 @@
                 curr.setDate(curr.getDate() + 1);
               }
               
-              const targetUser = (req.username || '').trim().toLowerCase();
+              const targetUser = await resolveCanonicalUsername(req.username || '');
               const isCasual = (req.leave_type || '').toLowerCase() === 'casual';
               
               for (const month in daysByMonth) {
                 const increment = daysByMonth[month];
-                const current = await supabaseFetch(`/leaves?username=ilike.${targetUser}&month=eq.${month}`);
+                const current = await supabaseFetch(`/leaves?username=ilike.${encodeURIComponent(targetUser)}&month=eq.${month}`);
                 let casual = 0;
                 let medical = 0;
                 if (current && current.length > 0) {
@@ -2079,10 +2134,10 @@
         const badge = document.getElementById('header-status-badge');
         if (state.attendance && state.attendance.is_logged_in) {
           badge.className = "flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-green-50 text-green-600 border border-green-100";
-          badge.innerHTML = `<span class="h-2 w-2 rounded-full bg-green-500 mr-2 animate-pulse"></span>Active Log-in`;
+          badge.innerHTML = `<span class="h-2 w-2 rounded-full bg-green-500 mr-2 animate-pulse"></span>Shift: Active`;
         } else {
           badge.className = "flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-red-50 text-red-600 border border-red-100";
-          badge.innerHTML = `<span class="h-2 w-2 rounded-full bg-red-500 mr-2 animate-pulse"></span>Logged Out`;
+          badge.innerHTML = `<span class="h-2 w-2 rounded-full bg-red-500 mr-2 animate-pulse"></span>Shift: Off Duty`;
         }
       }
       
@@ -2509,18 +2564,23 @@
       myOpt.innerText = `Myself (${state.currentUser.username})`;
       select.appendChild(myOpt);
       
-      // 2. Options: Other team members
+      // 2. Options: Other team members (preserve canonical username casing when available)
       const defaultUsers = ['anurag', 'sreedha', 'soumita', 'manohar', 'edyn', 'nishant'];
-      const devUsersList = (state.devUsers && state.devUsers.length > 0)
-        ? state.devUsers.map(u => u.username.trim().toLowerCase())
-        : [];
-        
-      const allTeam = [...new Set([
-        ...defaultUsers,
-        ...devUsersList
-      ])].filter(u => u !== 'hana' && u !== 'sai' && u !== state.currentUser.username.toLowerCase());
+      const canonicalMap = {};
+      defaultUsers.forEach(u => { canonicalMap[u.toLowerCase()] = u; });
+      if (state.devUsers && state.devUsers.length > 0) {
+        state.devUsers.forEach(u => {
+          const uname = (u && u.username) ? u.username.trim() : '';
+          if (uname) canonicalMap[uname.toLowerCase()] = uname;
+        });
+      }
+      const currentLower = (state.currentUser.username || '').toLowerCase();
+      const allTeam = Object.values(canonicalMap).filter(u => {
+        const lower = u.toLowerCase();
+        return lower !== 'hana' && lower !== 'sai' && lower !== currentLower;
+      });
       
-      allTeam.sort().forEach(u => {
+      allTeam.sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase())).forEach(u => {
         const opt = document.createElement('option');
         opt.value = u;
         opt.innerText = u.charAt(0).toUpperCase() + u.slice(1);
@@ -4017,11 +4077,12 @@
       if (tbody) {
         tbody.innerHTML = '';
         
-        const requests = state.userLeaveRequests || [];
+        // Exclude WFH entries from the Leaves Application History (WFH has its own planner/history section)
+        const requests = (state.userLeaveRequests || []).filter(r => (r.leave_type || '').toLowerCase() !== 'wfh');
         if (requests.length === 0) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="5" class="text-center py-4 text-slate-400 text-xs italic">No leave applications submitted.</td>
+              <td colspan="6" class="text-center py-4 text-slate-400 text-xs italic">No leave applications submitted.</td>
             </tr>
           `;
           return;
@@ -4030,10 +4091,21 @@
         const sortedReqs = [...requests].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
         
         sortedReqs.forEach(r => {
+          const st = (r.status || 'pending').toLowerCase();
           let badgeColor = "bg-yellow-50 text-yellow-600 border border-yellow-100/50";
-          if (r.status === 'approved') badgeColor = "bg-green-50 text-green-600 border border-green-100/50";
-          if (r.status === 'rejected') badgeColor = "bg-red-50 text-red-600 border border-red-100/50";
+          let statusLabel = r.status;
+          if (st === 'approved') badgeColor = "bg-green-50 text-green-600 border border-green-100/50";
+          else if (st === 'rejected') badgeColor = "bg-red-50 text-red-600 border border-red-100/50";
+          else if (st === 'cancelled' || st === 'withdrawn') {
+            badgeColor = "bg-slate-100 text-slate-500 border border-slate-200";
+            statusLabel = "Withdrawn";
+          }
           
+          const appliedDate = (r.created_at || '').split('T')[0].split(' ')[0] || '-';
+          const actionCell = st === 'pending'
+            ? `<button onclick="withdrawEmployeeRequest('${r.request_id}', 'leave')" class="px-2.5 py-1 text-[10px] font-bold bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 hover:border-red-200 rounded-lg transition">Withdraw</button>`
+            : `<span class="text-[10px] text-slate-300">-</span>`;
+
           const row = document.createElement('tr');
           row.className = "border-b border-slate-50 hover:bg-slate-50/50 transition";
           row.innerHTML = `
@@ -4041,12 +4113,35 @@
             <td class="py-2.5 px-4 capitalize">${r.leave_type}</td>
             <td class="py-2.5 px-4 text-slate-500">${r.reason || '-'}</td>
             <td class="py-2.5 px-4">
-              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeColor} capitalize">${r.status}</span>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeColor} capitalize">${statusLabel}</span>
             </td>
-            <td class="py-2.5 pl-4 text-right text-[10px] text-slate-400">${r.created_at.split(' ')[0]}</td>
+            <td class="py-2.5 px-4 text-right text-[10px] text-slate-400">${appliedDate}</td>
+            <td class="py-2.5 pl-4 text-right">${actionCell}</td>
           `;
           tbody.appendChild(row);
         });
+      }
+    }
+
+    async function withdrawEmployeeRequest(requestId, kind = 'request') {
+      if (!requestId) return;
+      const label = kind === 'wfh' ? 'WFH request' : 'leave application';
+      if (!confirm(`Are you sure you want to withdraw this pending ${label}?`)) {
+        return;
+      }
+
+      toggleLoader(true);
+      const res = await callPython('api_request', {
+        action: 'withdraw_request',
+        request_id: requestId
+      });
+      toggleLoader(false);
+
+      if (res && res.success) {
+        alert(`Pending ${label} withdrawn successfully.`);
+        loadEmployeeData();
+      } else {
+        alert("Failed to withdraw request: " + (res.error || "Network error"));
       }
     }
 
@@ -4093,7 +4188,8 @@
       if (tbody) {
         tbody.innerHTML = '';
         
-        const requests = state.managerData.leave_requests || [];
+        // Exclude WFH entries from Manager Leave Requests (WFH requests are managed in the WFH Tracker tab)
+        const requests = (state.managerData.leave_requests || []).filter(r => (r.leave_type || '').toLowerCase() !== 'wfh');
         if (requests.length === 0) {
           tbody.innerHTML = `
             <tr>
@@ -4110,12 +4206,18 @@
         });
         
         sorted.forEach(r => {
+          const st = (r.status || 'pending').toLowerCase();
           let badgeColor = "bg-yellow-50 text-yellow-600 border border-yellow-100/50";
-          if (r.status === 'approved') badgeColor = "bg-green-50 text-green-600 border border-green-100/50";
-          if (r.status === 'rejected') badgeColor = "bg-red-50 text-red-600 border border-red-100/50";
+          let statusLabel = r.status;
+          if (st === 'approved') badgeColor = "bg-green-50 text-green-600 border border-green-100/50";
+          else if (st === 'rejected') badgeColor = "bg-red-50 text-red-600 border border-red-100/50";
+          else if (st === 'cancelled' || st === 'withdrawn') {
+            badgeColor = "bg-slate-100 text-slate-500 border border-slate-200";
+            statusLabel = "Withdrawn";
+          }
           
           let actionButtons = '';
-          if (r.status === 'pending') {
+          if (st === 'pending') {
             actionButtons = `
               <button onclick="processLeaveRequest('${r.request_id}', 'approved')" class="px-2.5 py-1 bg-green-600 hover:bg-green-700 text-white text-[10px] font-bold rounded-lg transition mr-1">
                 Approve
@@ -4125,7 +4227,7 @@
               </button>
             `;
           } else {
-            actionButtons = `<span class="text-[10px] text-slate-400 italic">Processed</span>`;
+            actionButtons = `<span class="text-[10px] text-slate-400 italic">${st === 'cancelled' || st === 'withdrawn' ? 'Withdrawn' : 'Processed'}</span>`;
           }
           
           const row = document.createElement('tr');
@@ -4136,7 +4238,7 @@
             <td class="py-3 px-4 capitalize">${r.leave_type}</td>
             <td class="py-3 px-4 text-slate-500">${r.reason || '-'}</td>
             <td class="py-3 px-4">
-              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeColor} capitalize">${r.status}</span>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeColor} capitalize">${statusLabel}</span>
             </td>
             <td class="py-3 pl-4 text-right space-x-1">${actionButtons}</td>
           `;
@@ -4568,6 +4670,18 @@
         }
         return { success: true };
       }
+
+      if (action === 'withdraw_request') {
+        let mockRequests = JSON.parse(localStorage.getItem('mock_leave_requests') || '[]');
+        const idx = mockRequests.findIndex(r => r.request_id === data.request_id);
+        if (idx === -1) return { success: false, error: "Request not found" };
+        if ((mockRequests[idx].status || '').toLowerCase() !== 'pending') {
+          return { success: false, error: "Only pending requests can be withdrawn" };
+        }
+        mockRequests[idx].status = 'cancelled';
+        localStorage.setItem('mock_leave_requests', JSON.stringify(mockRequests));
+        return { success: true };
+      }
       
       if (action === 'get_all_users') {
         return { success: true, users };
@@ -4641,7 +4755,7 @@
 
 
     // ============================================================
-    // WFH MODULE â€” Employee + Manager
+    // WFH MODULE — Employee + Manager
     // All WFH records are stored in leave_requests with leave_type='wfh'
     // Approved by manager = status:'approved'
     // Employee change-request = status:'pending'
@@ -4655,6 +4769,16 @@
       const day = d.getDay(); // 0=Sun
       const diff = day === 0 ? -6 : 1 - day; // shift to Monday
       d.setDate(d.getDate() + diff + offset * 7);
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    /** Returns Monday of the week containing the given YYYY-MM-DD date string */
+    function getWeekStartForDate(dateStr) {
+      const d = new Date(dateStr + 'T12:00:00');
+      const day = d.getDay(); // 0=Sun
+      const diff = day === 0 ? -6 : 1 - day; // shift to Monday
+      d.setDate(d.getDate() + diff);
       d.setHours(0, 0, 0, 0);
       return d;
     }
@@ -4681,12 +4805,12 @@
       return d.toLocaleDateString('en-IN', { weekday: 'long' });
     }
 
-    /** Week range label: "Oct 13 â€“ Oct 19, 2026" */
+    /** Week range label: "Oct 13 – Oct 19, 2026" */
     function weekRangeLabel(mondayDate) {
       const sun = new Date(mondayDate);
       sun.setDate(sun.getDate() + 6);
       const opts = { day: 'numeric', month: 'short' };
-      return `${mondayDate.toLocaleDateString('en-IN', opts)} â€“ ${sun.toLocaleDateString('en-IN', { ...opts, year: 'numeric' })}`;
+      return `${mondayDate.toLocaleDateString('en-IN', opts)} – ${sun.toLocaleDateString('en-IN', { ...opts, year: 'numeric' })}`;
     }
 
     /** Get WFH records for a specific user from state */
@@ -4707,6 +4831,7 @@
       const s = (status || 'pending').toLowerCase();
       if (s === 'approved') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-50 text-green-700 border border-green-200">Approved</span>`;
       if (s === 'rejected') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-600 border border-red-200">Rejected</span>`;
+      if (s === 'cancelled' || s === 'withdrawn') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200">Withdrawn</span>`;
       return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Pending</span>`;
     }
 
@@ -4754,11 +4879,11 @@
         const isDuration = (rStart !== rEnd);
         const d = new Date(rStart + 'T12:00:00');
 
-        if (dayNumEl) dayNumEl.innerText = isDuration ? 'âœ¦' : d.getDate();
+        if (dayNumEl) dayNumEl.innerText = isDuration ? '✦' : d.getDate();
         if (dayNameEl) dayNameEl.innerText = isDuration ? 'DURATION' : d.toLocaleDateString('en-IN', { weekday: 'short' }).toUpperCase();
         if (dayTitleEl) {
           dayTitleEl.innerText = isDuration
-            ? `Special Duration: ${friendlyDate(rStart)} â€“ ${friendlyDate(rEnd)}`
+            ? `Special Duration: ${friendlyDate(rStart)} – ${friendlyDate(rEnd)}`
             : `${d.toLocaleDateString('en-IN', { weekday: 'long' })} (Manager Assigned)`;
         }
         if (statusTagEl) {
@@ -4776,11 +4901,11 @@
         const isDuration = (rStart !== rEnd);
         const d = new Date(rStart + 'T12:00:00');
 
-        if (dayNumEl) dayNumEl.innerText = isDuration ? 'â³' : d.getDate();
+        if (dayNumEl) dayNumEl.innerText = isDuration ? '⏳' : d.getDate();
         if (dayNameEl) dayNameEl.innerText = isDuration ? 'PENDING' : d.toLocaleDateString('en-IN', { weekday: 'short' }).toUpperCase();
         if (dayTitleEl) {
           dayTitleEl.innerText = isDuration
-            ? `Requested Duration: ${friendlyDate(rStart)} â€“ ${friendlyDate(rEnd)}`
+            ? `Requested Duration: ${friendlyDate(rStart)} – ${friendlyDate(rEnd)}`
             : `${d.toLocaleDateString('en-IN', { weekday: 'long' })} (Requested Change)`;
         }
         if (statusTagEl) {
@@ -4811,11 +4936,11 @@
       if (badgeContainer) {
         if (thisWeekApproved) {
           const isDur = thisWeekApproved.start_date !== (thisWeekApproved.end_date || thisWeekApproved.start_date);
-          const txt = isDur ? `WFH Duration: ${friendlyDate(thisWeekApproved.start_date)} â€“ ${friendlyDate(thisWeekApproved.end_date)}` : `WFH: ${friendlyDate(thisWeekApproved.start_date)}`;
+          const txt = isDur ? `WFH Duration: ${friendlyDate(thisWeekApproved.start_date)} – ${friendlyDate(thisWeekApproved.end_date)}` : `WFH: ${friendlyDate(thisWeekApproved.start_date)}`;
           badgeContainer.innerHTML = `<span class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-green-50 border border-green-200 text-green-700 text-xs font-bold"><svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><span>${txt}</span></span>`;
         } else if (thisWeekPending) {
           const isDur = thisWeekPending.start_date !== (thisWeekPending.end_date || thisWeekPending.start_date);
-          const txt = isDur ? `Duration Requested: ${friendlyDate(thisWeekPending.start_date)} â€“ ${friendlyDate(thisWeekPending.end_date)}` : `Change Requested: ${friendlyDate(thisWeekPending.start_date)}`;
+          const txt = isDur ? `Duration Requested: ${friendlyDate(thisWeekPending.start_date)} – ${friendlyDate(thisWeekPending.end_date)}` : `Change Requested: ${friendlyDate(thisWeekPending.start_date)}`;
           badgeContainer.innerHTML = `<span class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold"><svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>${txt}</span></span>`;
         } else {
           badgeContainer.innerHTML = `<span class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-100 text-blue-700 text-xs font-bold"><svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span>WFH: Wednesday (Default)</span></span>`;
@@ -4828,30 +4953,36 @@
         tbody.innerHTML = '';
         const sorted = [...wfhRecords].sort((a, b) => new Date(b.start_date) - new Date(a.start_date));
         if (sorted.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-slate-400 text-xs italic">No WFH records found. Your manager will assign WFH days.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-slate-400 text-xs italic">No WFH records found. Your manager will assign WFH days.</td></tr>`;
         } else {
           sorted.forEach(r => {
+            const st = (r.status || 'pending').toLowerCase();
             const isPast = (r.end_date || r.start_date) < dateToStr(today);
             const isDuration = r.start_date !== (r.end_date || r.start_date);
             const typeLabel = isDuration
               ? 'Special Duration WFH'
-              : (r.status === 'approved' ? 'Approved Schedule' : (r.status === 'rejected' ? 'Rejected Request' : 'Day Change Request'));
+              : (st === 'approved' ? 'Approved Schedule' : (st === 'rejected' ? 'Rejected Request' : ((st === 'cancelled' || st === 'withdrawn') ? 'Withdrawn Request' : 'Day Change Request')));
             
             const dateDisplay = isDuration
-              ? `<div class="font-semibold text-slate-800">${friendlyDate(r.start_date)} â€“ ${friendlyDate(r.end_date)}</div><div class="text-[10px] text-slate-400 font-normal">${r.start_date} to ${r.end_date}</div>`
+              ? `<div class="font-semibold text-slate-800">${friendlyDate(r.start_date)} – ${friendlyDate(r.end_date)}</div><div class="text-[10px] text-slate-400 font-normal">${r.start_date} to ${r.end_date}</div>`
               : `<span class="font-semibold">${r.start_date}</span>`;
 
             const dayDisplay = isDuration
               ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">Duration Range</span>`
               : dayName(r.start_date);
 
+            const actionCell = st === 'pending'
+              ? `<button onclick="withdrawEmployeeRequest('${r.request_id}', 'wfh')" class="px-2 py-1 text-[10px] font-bold bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 hover:border-red-200 rounded-lg transition">Withdraw</button>`
+              : `<span class="text-[10px] text-slate-300">-</span>`;
+
             const row = document.createElement('tr');
             row.className = 'border-b border-slate-50 hover:bg-slate-50/50 transition' + (isPast ? ' opacity-60' : '');
             row.innerHTML = `
               <td class="py-2.5 px-3">${dateDisplay}</td>
               <td class="py-2.5 px-3">${dayDisplay}</td>
-              <td class="py-2.5 px-3 text-slate-500">${typeLabel}${r.reason ? ` â€” <span class="text-slate-600 font-normal italic">"${r.reason}"</span>` : ''}</td>
+              <td class="py-2.5 px-3 text-slate-500">${typeLabel}${r.reason ? ` — <span class="text-slate-600 font-normal italic">"${r.reason}"</span>` : ''}</td>
               <td class="py-2.5 px-3">${wfhStatusBadge(r.status)}</td>
+              <td class="py-2.5 px-3 text-right">${actionCell}</td>
             `;
             tbody.appendChild(row);
           });
@@ -4883,7 +5014,7 @@
         return;
       }
 
-      // For standard 1-day request, validate weekday (Mon-Fri)
+      // For standard 1-day request, validate weekday (Mon-Fri) and Wednesday default policy
       if (!isDuration) {
         const d = new Date(startDate + 'T12:00:00');
         const dow = d.getDay();
@@ -4892,19 +5023,38 @@
           return;
         }
 
-        // Check if employee already has a non-rejected WFH in the same week
-        const monday = getWeekStart(0);
+        // Check if employee already has an active (non-rejected, non-cancelled) WFH in the target week
+        const monday = getWeekStartForDate(startDate);
         const wfhRecords = getUserWfhRecords(username);
         const monStr = dateToStr(monday);
         const sunStr = dateToStr(new Date(monday.getTime() + 6 * 86400000));
         const hasExisting = wfhRecords.find(r => {
-          const rd = (r.start_date || '').trim();
-          return rd >= monStr && rd <= sunStr && (r.status || '').toLowerCase() !== 'rejected';
+          const rStart = (r.start_date || '').trim();
+          const rEnd = (r.end_date || rStart).trim();
+          const st = (r.status || '').toLowerCase();
+          return rStart <= sunStr && rEnd >= monStr && st !== 'rejected' && st !== 'cancelled' && st !== 'withdrawn';
         });
+
+        if (dow === 3) {
+          if (hasExisting) {
+            const existingStatus = (hasExisting.status || '').toLowerCase();
+            const dName = dayName(hasExisting.start_date);
+            if (existingStatus === 'pending') {
+              alert(`Wednesday is already a default WFH day, so a special WFH request isn't needed.\n\nNote: You currently have a pending WFH request for ${dName} (${hasExisting.start_date}) that week — you can withdraw it from your WFH history if you want to keep Wednesday.`);
+            } else {
+              alert(`Wednesday is the default WFH day, so a special WFH request isn't needed. (Note: You already have an approved WFH schedule for ${dName} (${hasExisting.start_date}) that week.)`);
+            }
+          } else {
+            alert("Wednesday is already a default WFH day across all teams, so a special WFH request isn't needed.");
+          }
+          return;
+        }
 
         if (hasExisting) {
           const dName = dayName(hasExisting.start_date);
-          alert(`You already have a WFH ${hasExisting.status === 'approved' ? 'schedule' : 'request'} for ${dName} this week (${hasExisting.start_date}). Only 1 WFH day per week is allowed unless requesting an approved duration.`);
+          const existingStatus = (hasExisting.status || '').toLowerCase();
+          const withdrawHint = existingStatus === 'pending' ? ' You can withdraw the pending request from your WFH history if needed.' : '';
+          alert(`You already have a WFH ${existingStatus === 'approved' ? 'schedule' : 'request'} for ${dName} that week (${hasExisting.start_date}). Only 1 WFH day per week is allowed unless requesting an approved duration.${withdrawHint}`);
           return;
         }
       }
@@ -5224,9 +5374,9 @@
         let statusBadge = '';
         const hasDuration = daysList.some(d => d.type === 'duration');
         if (hasDuration) {
-          statusBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">â­ Duration Approved</span>`;
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">⭐ Duration Approved</span>`;
         } else if (daysList.length >= 4) {
-          statusBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-green-50 text-green-700 border border-green-200">âœ… Standard (${daysList.length} wks)</span>`;
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-green-50 text-green-700 border border-green-200">✅ Standard (${daysList.length} wks)</span>`;
         } else if (daysList.length > 0) {
           statusBadge = `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">${daysList.length} Day${daysList.length > 1 ? 's' : ''} Taken</span>`;
         } else {
@@ -5260,7 +5410,7 @@
               + Assign
             </button>
             <button onclick="viewEmployeeWfhHistory('${username}')" class="px-2.5 py-1 text-[11px] font-bold bg-slate-100 hover:bg-purple-600 hover:text-white rounded-lg transition" title="View historical logs">
-              ðŸ“œ Logs
+              📜 Logs
             </button>
           </td>
         `;
@@ -5374,7 +5524,7 @@
         }
 
         const dateLabel = isDuration
-          ? `<div class="font-bold text-indigo-700">${friendlyDate(r.start_date)} Ã¢â‚¬â€œ ${friendlyDate(r.end_date)}</div><span class="text-[10px] text-slate-400">Duration Range</span>`
+          ? `<div class="font-bold text-indigo-700">${friendlyDate(r.start_date)} – ${friendlyDate(r.end_date)}</div><span class="text-[10px] text-slate-400">Duration Range</span>`
           : `<div>${friendlyDate(r.start_date)} <span class="text-slate-400 font-normal">(${dayName(r.start_date)})</span></div>`;
 
         let typeBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100">Standard Wed</span>`;
@@ -5520,7 +5670,7 @@
         pendingAll.forEach(r => {
           const isDur = r.start_date !== (r.end_date || r.start_date);
           const dateLabel = isDur
-            ? `<div class="font-bold text-indigo-700">${friendlyDate(r.start_date)} Ã¢â‚¬â€œ ${friendlyDate(r.end_date)}</div><span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-indigo-50 text-indigo-600 border border-indigo-100">Special Duration</span>`
+            ? `<div class="font-bold text-indigo-700">${friendlyDate(r.start_date)} – ${friendlyDate(r.end_date)}</div><span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-indigo-50 text-indigo-600 border border-indigo-100">Special Duration</span>`
             : `<div>${friendlyDate(r.start_date)} <span class="text-slate-400">(${dayName(r.start_date)})</span></div>`;
 
           const dept = getEmployeeDepartment(r.username);
@@ -5567,7 +5717,7 @@
           const isDur = thisWeekRecord.start_date !== (thisWeekRecord.end_date || thisWeekRecord.start_date);
           const statusBadge = wfhStatusBadge(thisWeekRecord.status);
           const dayLabel = isDur
-            ? `Duration: ${friendlyDate(thisWeekRecord.start_date)} Ã¢â‚¬â€œ ${friendlyDate(thisWeekRecord.end_date)}`
+            ? `Duration: ${friendlyDate(thisWeekRecord.start_date)} – ${friendlyDate(thisWeekRecord.end_date)}`
             : `${dayName(thisWeekRecord.start_date)} (${thisWeekRecord.start_date})`;
 
           wfhDayCell = `<div class="flex items-center space-x-2"><span class="font-semibold text-slate-800">${dayLabel}</span>${statusBadge}</div>`;
@@ -5577,7 +5727,7 @@
           notesCell = thisWeekRecord.reason || (thisWeekRecord.status === 'approved' ? 'Manager Assigned' : 'Change Requested');
           actionsCell = `<button onclick="openAssignWfhModal('${username}', '${thisWeekRecord.request_id}', '${thisWeekRecord.start_date}')" class="px-2.5 py-1 text-[10px] font-bold bg-slate-100 hover:bg-brandBlue hover:text-white rounded-lg transition">Edit</button>`;
         } else {
-          wfhDayCell = `<span class="text-slate-400 italic text-xs">Not explicitly assigned Ã¢â‚¬â€ Wednesday applies</span>`;
+          wfhDayCell = `<span class="text-slate-400 italic text-xs">Not explicitly assigned — Wednesday applies</span>`;
           quotaCell = `<span class="text-xs text-slate-400">0/1 custom</span>`;
           notesCell = `<span class="text-slate-400">Default Policy (Wed)</span>`;
           actionsCell = `<button onclick="openAssignWfhModal('${username}')" class="px-2.5 py-1 text-[10px] font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-600 hover:text-white rounded-lg transition">+ Assign</button>`;
@@ -5633,12 +5783,12 @@
       const saveBtn = document.getElementById('modal-wfh-save-btn');
 
       if (sel === '__ALL__') {
-        if (heading) heading.innerText = 'âš¡ Set WFH for ALL Employees';
-        if (banner) banner.innerHTML = 'ðŸ‘¥ <strong>Bulk Action:</strong> This will apply the selected WFH day or duration to <strong>all team members</strong> across Recruitment & Sensitization at once.';
+        if (heading) heading.innerText = '⚡ Set WFH for ALL Employees';
+        if (banner) banner.innerHTML = '👥 <strong>Bulk Action:</strong> This will apply the selected WFH day or duration to <strong>all team members</strong> across Recruitment & Sensitization at once.';
         if (saveBtn) saveBtn.innerText = 'Apply to All Employees (Entire Team)';
       } else {
         if (heading) heading.innerText = 'Assign / Change WFH Schedule';
-        if (banner) banner.innerHTML = 'ðŸ’¡ <strong>Policy Check:</strong> WFH is regular full duty â€” it does NOT deduct from any employee leave balances.';
+        if (banner) banner.innerHTML = '💡 <strong>Policy Check:</strong> WFH is regular full duty — it does NOT deduct from any employee leave balances.';
         if (saveBtn) saveBtn.innerText = 'Save WFH Schedule';
       }
     }
@@ -5656,7 +5806,7 @@
         // Option 1: ALL Employees (bulk action)
         const allOpt = document.createElement('option');
         allOpt.value = '__ALL__';
-        allOpt.text = 'â­ ALL Employees (Entire Team at Once)';
+        allOpt.text = '⭐ ALL Employees (Entire Team at Once)';
         allOpt.className = 'font-bold text-indigo-700 bg-indigo-50';
         if (prefilledUsername === '__ALL__') allOpt.selected = true;
         select.appendChild(allOpt);
@@ -5773,7 +5923,7 @@
       toggleLoader(false);
 
       if (res && res.success) {
-        alert(`WFH request ${newStatus === 'approved' ? 'approved âœ“' : 'rejected'}.`);
+        alert(`WFH request ${newStatus === 'approved' ? 'approved ✓' : 'rejected'}.`);
         loadManagerData();
       } else {
         alert('Failed to process WFH request: ' + (res.error || 'Network error'));
