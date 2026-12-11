@@ -15,6 +15,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SheetJS (Excel .xlsx Export) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     * {
       transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1) !important;
@@ -502,11 +504,11 @@
           <div class="bg-blue-50/45 border border-blue-100/50 p-5 rounded-2xl flex flex-col justify-between">
             <div>
               <span class="text-[10px] font-bold text-brandBlue uppercase tracking-wider">Casual Leaves (CL)</span>
-              <h2 id="emp-cl-remaining" class="text-3xl font-extrabold text-slate-800 mt-2">0.0</h2>
+              <h2 id="emp-cl-remaining" class="text-3xl font-extrabold text-slate-800 mt-2">0</h2>
               <p class="text-xs text-slate-500 mt-1">Days remaining (carried forward)</p>
             </div>
             <div class="mt-4 pt-3 border-t border-blue-100/50 text-[10px] text-slate-400 font-semibold uppercase">
-              Accrual rate: 1.0 day / month
+              Accrual rate: 1 day / month
             </div>
           </div>
 
@@ -514,7 +516,7 @@
           <div class="bg-purple-50/45 border border-purple-100/50 p-5 rounded-2xl flex flex-col justify-between">
             <div>
               <span class="text-[10px] font-bold text-brandPurple uppercase tracking-wider">Medical Leaves (ML)</span>
-              <h2 id="emp-ml-remaining" class="text-3xl font-extrabold text-slate-800 mt-2">0.0</h2>
+              <h2 id="emp-ml-remaining" class="text-3xl font-extrabold text-slate-800 mt-2">0</h2>
               <p class="text-xs text-slate-500 mt-1">Days remaining for this month</p>
             </div>
             <div class="mt-4 pt-3 border-t border-purple-100/50 text-[10px] text-slate-400 font-semibold uppercase">
@@ -529,16 +531,16 @@
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label class="block text-[10px] font-semibold text-slate-500 mb-1">Start Date</label>
-                  <input type="date" id="leave-start-date" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none">
+                  <input type="date" id="leave-start-date" onchange="if(!document.getElementById('leave-end-date').value || document.getElementById('leave-end-date').value < this.value) document.getElementById('leave-end-date').value = this.value; updateLeaveFormDocPolicyUI();" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none">
                 </div>
                 <div>
                   <label class="block text-[10px] font-semibold text-slate-500 mb-1">End Date</label>
-                  <input type="date" id="leave-end-date" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none">
+                  <input type="date" id="leave-end-date" onchange="updateLeaveFormDocPolicyUI()" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none">
                 </div>
               </div>
               <div>
                 <label class="block text-[10px] font-semibold text-slate-500 mb-1">Leave Type</label>
-                <select id="leave-type" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none bg-white">
+                <select id="leave-type" onchange="updateLeaveFormDocPolicyUI()" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none bg-white">
                   <option value="casual">Casual Leave</option>
                   <option value="medical">Medical Leave</option>
                 </select>
@@ -547,6 +549,18 @@
                 <label class="block text-[10px] font-semibold text-slate-500 mb-1">Reason</label>
                 <input type="text" id="leave-reason" placeholder="e.g., Family event / Sick leave" class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none">
               </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-[10px] font-semibold text-slate-500">Supporting Document</label>
+                  <span id="leave-doc-req-badge" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600">Optional (Compulsory for &gt;1 day)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input type="file" id="leave-doc-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" onchange="updateLeaveFormDocPolicyUI()" class="w-full text-[10px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-brandBlue/10 file:text-brandBlue hover:file:bg-brandBlue/20 cursor-pointer bg-white border border-slate-200 rounded-xl p-1">
+                  <button type="button" id="leave-doc-clear-btn" onclick="clearDocInput('leave')" class="hidden px-2 py-1 text-[10px] font-bold text-red-500 hover:bg-red-50 rounded-lg border border-red-200">Clear</button>
+                </div>
+                <div id="leave-doc-preview-info" class="hidden text-[10px] text-emerald-700 font-semibold mt-1"></div>
+              </div>
+              <div id="leave-policy-inline-warn" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[10px] text-amber-800 leading-relaxed"></div>
               <button onclick="submitLeaveRequest()" class="w-full py-2 bg-brandBlue hover:bg-brandBlue/90 text-white text-xs font-bold rounded-xl transition shadow-md shadow-brandBlue/10">
                 Apply for Leave
               </button>
@@ -564,6 +578,7 @@
                   <th class="pb-2 pr-4">Duration</th>
                   <th class="pb-2 px-4">Type</th>
                   <th class="pb-2 px-4">Reason</th>
+                  <th class="pb-2 px-4">Document</th>
                   <th class="pb-2 px-4">Status</th>
                   <th class="pb-2 px-4 text-right">Applied On</th>
                   <th class="pb-2 pl-4 text-right">Action</th>
@@ -651,6 +666,7 @@
                       <th class="py-2.5 px-3">Date</th>
                       <th class="py-2.5 px-3">Day</th>
                       <th class="py-2.5 px-3">Type / Reason</th>
+                      <th class="py-2.5 px-3">Document</th>
                       <th class="py-2.5 px-3">Status</th>
                       <th class="py-2.5 px-3 text-right">Action</th>
                     </tr>
@@ -680,19 +696,33 @@
                 <div class="grid grid-cols-2 gap-2">
                   <div>
                     <label class="block text-[11px] font-semibold text-slate-600 mb-1">Start Date</label>
-                    <input type="date" id="emp-wfh-req-start" onchange="if(!document.getElementById('emp-wfh-req-end').value || document.getElementById('emp-wfh-req-end').value < this.value) document.getElementById('emp-wfh-req-end').value = this.value;" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <input type="date" id="emp-wfh-req-start" onchange="if(!document.getElementById('emp-wfh-req-end').value || document.getElementById('emp-wfh-req-end').value < this.value) document.getElementById('emp-wfh-req-end').value = this.value; updateWfhFormDocPolicyUI();" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                   </div>
                   <div>
                     <label class="block text-[11px] font-semibold text-slate-600 mb-1">End Date <span class="text-[9px] text-slate-400 font-normal">(Duration)</span></label>
-                    <input type="date" id="emp-wfh-req-end" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <input type="date" id="emp-wfh-req-end" onchange="updateWfhFormDocPolicyUI()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                   </div>
                 </div>
-                <p class="text-[10px] text-slate-400">For a single day, leave End Date identical to Start Date. For rare duration WFH, select your date range.</p>
+                <p class="text-[10px] text-slate-400">For a single day, leave End Date identical to Start Date. For multi-day WFH (&gt;1 day), document upload is compulsory.</p>
 
                 <div>
                   <label class="block text-[11px] font-semibold text-slate-600 mb-1">Reason / Note for Manager</label>
                   <textarea id="emp-wfh-req-reason" rows="2" placeholder="e.g. Swapping Wed for Thu with manager permission, or special duration reason..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none resize-none"></textarea>
                 </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="block text-[11px] font-semibold text-slate-600">Supporting Document</label>
+                    <span id="wfh-doc-req-badge" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600">Optional (Compulsory for &gt;1 day)</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <input type="file" id="emp-wfh-doc-file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" onchange="updateWfhFormDocPolicyUI()" class="w-full text-[10px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[10px] file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer bg-white border border-slate-200 rounded-xl p-1">
+                    <button type="button" id="wfh-doc-clear-btn" onclick="clearDocInput('wfh')" class="hidden px-2 py-1 text-[10px] font-bold text-red-500 hover:bg-red-50 rounded-lg border border-red-200">Clear</button>
+                  </div>
+                  <div id="wfh-doc-preview-info" class="hidden text-[10px] text-emerald-700 font-semibold mt-1"></div>
+                </div>
+
+                <div id="wfh-policy-inline-warn" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[10px] text-amber-800 leading-relaxed"></div>
               </div>
             </div>
 
@@ -719,6 +749,10 @@
         </div>
         
         <div class="flex items-center space-x-3">
+          <button onclick="exportAllModulesExcel()" class="px-4 py-2.5 rounded-xl font-bold text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition shadow-2xs flex items-center" title="Download Excel workbook with all employee modules">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+            Export All (Excel)
+          </button>
           <button onclick="loadManagerData(true)" class="p-2.5 rounded-xl text-slate-500 hover:text-brandBlue hover:bg-slate-100 border border-slate-200 transition flex items-center justify-center" title="Refresh Data">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1 1 21.21 8H18.5" />
@@ -726,6 +760,28 @@
           </button>
           <button id="btn-back-to-mgr-sel" onclick="backToDashboardSelection()" class="px-4 py-2.5 rounded-xl font-semibold text-xs text-white brand-gradient brand-gradient-hover shadow-md transition hidden">
             Switch Dashboard
+          </button>
+        </div>
+      </div>
+
+      <!-- Policy Alert Notification Banner for Extra Medical Leaves & Extra WFH Requests -->
+      <div id="mgr-extra-policy-alert" class="hidden rounded-2xl bg-gradient-to-r from-amber-50 via-rose-50 to-indigo-50 border border-amber-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-start space-x-3">
+          <span class="p-2 rounded-xl bg-amber-100 text-amber-700 flex-shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+          </span>
+          <div>
+            <h4 class="text-xs font-bold text-slate-800">Policy Notification: Extra Medical Leave / WFH Requests Pending</h4>
+            <p id="mgr-extra-policy-alert-text" class="text-[11px] text-slate-600 mt-0.5"></p>
+          </div>
+        </div>
+        <div class="flex items-center space-x-2 flex-shrink-0">
+          <button id="mgr-extra-jump-leave-btn" onclick="switchMgrTab('requests')" class="hidden px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition">Review Leave Requests</button>
+          <button id="mgr-extra-jump-wfh-btn" onclick="switchMgrTab('wfh'); switchMgrWfhSubView('weekly');" class="hidden px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition">Review WFH Requests</button>
+          <button onclick="document.getElementById('mgr-extra-policy-alert').classList.add('hidden')" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg" title="Dismiss">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
       </div>
@@ -783,8 +839,9 @@
           <button onclick="switchMgrTab('leaves')" id="mgr-tab-leaves" class="px-6 py-4 text-xs font-bold text-slate-500 hover:text-slate-700 transition">
             Leaves Tracker
           </button>
-          <button onclick="switchMgrTab('requests')" id="mgr-tab-requests" class="px-6 py-4 text-xs font-bold text-slate-500 hover:text-slate-700 transition">
+          <button onclick="switchMgrTab('requests')" id="mgr-tab-requests" class="px-6 py-4 text-xs font-bold text-slate-500 hover:text-slate-700 transition relative">
             Leave Requests
+            <span id="mgr-leave-pending-badge" class="hidden ml-1 px-1.5 py-0.5 text-[9px] font-bold bg-rose-500 text-white rounded-full"></span>
           </button>
           <button onclick="switchMgrTab('wfh')" id="mgr-tab-wfh" class="px-6 py-4 text-xs font-bold text-slate-500 hover:text-slate-700 transition relative">
             WFH Tracker
@@ -794,15 +851,21 @@
 
         <!-- Tab Body: Attendance -->
         <div id="mgr-body-attendance" class="mgr-tab-body p-6">
-          <!-- Sort controls -->
-          <div class="flex justify-between items-center mb-4">
+          <!-- Sort & Export controls -->
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
             <h4 class="text-xs font-bold text-slate-600">Attendance Log Entries</h4>
-            <button onclick="toggleAttendanceSort()" class="px-3 py-1.5 text-xs border border-slate-200 rounded-xl hover:bg-slate-50 font-semibold text-slate-600 transition flex items-center">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-              </svg>
-              Sort Date: <span id="mgr-attendance-sort-text" class="ml-1 text-brandBlue font-bold">Newest First</span>
-            </button>
+            <div class="flex items-center gap-2">
+              <button onclick="exportAttendanceCsv()" class="px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl hover:bg-slate-50 font-semibold text-slate-700 transition flex items-center shadow-2xs">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 mr-1.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                Export CSV
+              </button>
+              <button onclick="toggleAttendanceSort()" class="px-3 py-1.5 text-xs border border-slate-200 rounded-xl hover:bg-slate-50 font-semibold text-slate-600 transition flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                </svg>
+                Sort Date: <span id="mgr-attendance-sort-text" class="ml-1 text-brandBlue font-bold">Newest First</span>
+              </button>
+            </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -830,10 +893,14 @@
               <label class="text-xs font-bold text-slate-600">Select Date:</label>
               <input type="date" id="mgr-timeline-date" onchange="renderTimelineSheet()" class="px-4 py-1.5 text-xs border border-slate-200 focus:outline-none rounded-xl">
             </div>
-            <div class="flex items-center space-x-4 text-xs font-semibold text-slate-500">
+            <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-500">
               <div class="flex items-center"><span class="h-3 w-3 rounded-full bg-brandBlue mr-1.5"></span>Offline/Log-out</div>
               <div class="flex items-center"><span class="h-3 w-3 rounded-full bg-green-500 mr-1.5 animate-pulse"></span>Active Session</div>
               <div class="flex items-center"><span class="h-3 w-3 rounded-full bg-slate-100 border mr-1.5"></span>Absent</div>
+              <button onclick="exportTimelineCsv()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold transition flex items-center shadow-2xs">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 mr-1.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                Export CSV
+              </button>
             </div>
           </div>
           <div id="mgr-timeline-sheet" class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -844,11 +911,18 @@
         <!-- Tab Body: Kanban Viewer -->
         <div id="mgr-body-kanbans" class="mgr-tab-body p-6 hidden">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 bg-slate-50 border border-slate-200/50 p-4 rounded-2xl">
-            <div class="flex items-center space-x-3">
+            <div class="flex flex-wrap items-center gap-2">
               <label class="text-xs font-bold text-slate-600 whitespace-nowrap">Select Employee:</label>
               <select id="mgr-kanban-employee-select" onchange="renderSelectedEmployeeKanban()" class="px-4 py-2 text-xs border border-slate-200 focus:outline-none rounded-xl bg-white font-semibold text-slate-700">
                 <!-- Dynamically populated -->
               </select>
+              <button onclick="exportKanbanTasksCsv(false)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold transition flex items-center shadow-2xs" title="Export selected employee tasks">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 mr-1 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                Export CSV
+              </button>
+              <button onclick="exportKanbanTasksCsv(true)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold transition flex items-center shadow-2xs" title="Export all employees task history">
+                All Tasks CSV
+              </button>
             </div>
             <!-- Quick task assignment by Manager with Notes -->
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-grow sm:max-w-xl">
@@ -895,15 +969,21 @@
 
         <!-- Tab Body: Daily Summaries -->
         <div id="mgr-body-summaries" class="mgr-tab-body p-6 hidden">
-          <!-- Sort controls -->
-          <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
+          <!-- Sort & Export controls -->
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-4 border-b border-slate-100 pb-3">
             <h4 class="text-xs font-bold text-slate-600">Submitted Daily Summaries</h4>
-            <button onclick="toggleSummariesSort()" class="px-3 py-1.5 text-xs border border-slate-200 rounded-xl hover:bg-slate-50 font-semibold text-slate-600 transition flex items-center">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-              </svg>
-              Sort Date: <span id="mgr-summaries-sort-text" class="ml-1 text-brandPink font-bold">Newest First</span>
-            </button>
+            <div class="flex items-center gap-2">
+              <button onclick="exportSummariesCsv()" class="px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl hover:bg-slate-50 font-semibold text-slate-700 transition flex items-center shadow-2xs">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 mr-1.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                Export CSV
+              </button>
+              <button onclick="toggleSummariesSort()" class="px-3 py-1.5 text-xs border border-slate-200 rounded-xl hover:bg-slate-50 font-semibold text-slate-600 transition flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                </svg>
+                Sort Date: <span id="mgr-summaries-sort-text" class="ml-1 text-brandPink font-bold">Newest First</span>
+              </button>
+            </div>
           </div>
           <div class="space-y-4" id="mgr-summaries-list">
             <!-- Dynamic summaries items -->
@@ -923,14 +1003,18 @@
                 <span id="btn-save-leaves-text">All Changes Saved</span>
                 <span id="unsaved-leaves-badge" class="ml-2 px-1.5 py-0.5 text-[10px] bg-white/20 rounded-full font-extrabold hidden">0</span>
               </button>
+              <button onclick="exportLeavesTrackerCsv()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold transition flex items-center shadow-2xs">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                Export CSV
+              </button>
               <div id="leave-sync-toast" class="hidden text-xs font-bold text-green-600 bg-green-50 border border-green-200 px-3 py-1.5 rounded-xl flex items-center">
                 <svg class="h-3.5 w-3.5 mr-1 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                 Saved & Synced!
               </div>
             </div>
             <div class="text-xs text-slate-500 font-semibold leading-relaxed">
-              * Note: Casual Leaves accrue at <span class="text-brandBlue font-bold">1.0 day/month</span> (remaining CL carries forward).<br>
-              * Medical Leaves accrue at <span class="text-brandPurple font-bold">1.0 day/month</span> (remaining ML does not carry forward).
+              * Note: Casual Leaves accrue at <span class="text-brandBlue font-bold">1 day/month</span> (remaining CL carries forward).<br>
+              * Medical Leaves accrue at <span class="text-brandPurple font-bold">1 day/month</span> (remaining ML does not carry forward).
             </div>
           </div>
           
@@ -954,7 +1038,13 @@
 
         <!-- Tab Body: Leave Requests -->
         <div id="mgr-body-requests" class="mgr-tab-body p-6 hidden">
-          <h4 class="text-xs font-bold text-slate-600 mb-4">Pending and Past Employee Leave Requests</h4>
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+            <h4 class="text-xs font-bold text-slate-600">Pending and Past Employee Leave Requests</h4>
+            <button onclick="exportLeaveRequestsCsv()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold transition flex items-center shadow-2xs">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+              Export CSV
+            </button>
+          </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
@@ -963,6 +1053,7 @@
                   <th class="pb-3 px-4">Dates</th>
                   <th class="pb-3 px-4">Type</th>
                   <th class="pb-3 px-4">Reason</th>
+                  <th class="pb-3 px-4">Document</th>
                   <th class="pb-3 px-4">Status</th>
                   <th class="pb-3 pl-4 text-right">Actions</th>
                 </tr>
@@ -1056,6 +1147,10 @@
 
               <!-- Quick Action buttons -->
               <div class="flex flex-wrap items-center gap-2">
+                <button onclick="exportWfhMonthlyCsv()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold transition flex items-center shadow-2xs">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                  Export CSV
+                </button>
                 <button onclick="openAssignWfhModal('__ALL__')" class="px-3.5 py-2 rounded-xl bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-xs font-bold transition flex items-center shadow-2xs">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
                   Set WFH for All Employees
@@ -1151,6 +1246,7 @@
                     <th class="py-3 px-4 text-center">Days</th>
                     <th class="py-3 px-4">Type</th>
                     <th class="py-3 px-4">Reason / Notes</th>
+                    <th class="py-3 px-4">Document</th>
                     <th class="py-3 px-4">Status</th>
                     <th class="py-3 px-4">Date Logged</th>
                     <th class="py-3 px-4 text-right">Actions</th>
@@ -1188,6 +1284,10 @@
 
               <!-- Action buttons -->
               <div class="flex flex-wrap items-center gap-2">
+                <button onclick="exportWfhWeeklyCsv()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold transition flex items-center shadow-2xs">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                  Export CSV
+                </button>
                 <button onclick="openAssignWfhModal('__ALL__')" class="px-3.5 py-2 rounded-xl bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-xs font-bold transition flex items-center shadow-2xs">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -1224,6 +1324,7 @@
                         <th class="py-2 px-3">Employee</th>
                         <th class="py-2 px-3">Requested Date</th>
                         <th class="py-2 px-3">Reason / Details</th>
+                        <th class="py-2 px-3">Document</th>
                         <th class="py-2 px-3">Applied On</th>
                         <th class="py-2 px-3 text-right">Action</th>
                       </tr>
@@ -1469,6 +1570,50 @@
             Save User
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supporting Document Preview / Download Modal -->
+  <div id="modal-doc-preview" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+        <div>
+          <h3 id="doc-preview-title" class="font-bold text-slate-800 text-sm">Supporting Document</h3>
+          <p id="doc-preview-meta" class="text-[11px] text-slate-400 mt-0.5"></p>
+        </div>
+        <div class="flex items-center space-x-2">
+          <a id="doc-preview-download-btn" href="#" download="document" class="px-3 py-1.5 rounded-xl bg-brandBlue hover:bg-brandBlue/90 text-white text-xs font-bold transition flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+            Download
+          </a>
+          <button onclick="closeDocPreviewModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+      </div>
+      <div id="doc-preview-body" class="flex-grow overflow-auto bg-slate-50 rounded-2xl border border-slate-100 p-4 flex items-center justify-center min-h-[240px]"></div>
+    </div>
+  </div>
+
+  <!-- Policy Pop-up / Notification Modal (Extra Medical Leave / Extra WFH) -->
+  <div id="modal-policy-popup" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl border border-amber-200 p-6 shadow-2xl max-w-md w-full">
+      <div class="flex items-start space-x-3 mb-4">
+        <div id="policy-popup-icon" class="p-2.5 rounded-2xl bg-amber-100 text-amber-700 flex-shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <span id="policy-popup-badge" class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 mb-1">Policy Alert</span>
+          <h3 id="policy-popup-title" class="font-bold text-slate-800 text-base">Policy Notice</h3>
+        </div>
+      </div>
+      <div id="policy-popup-message" class="text-xs text-slate-600 leading-relaxed bg-slate-50 border border-slate-100 rounded-2xl p-4 mb-5 whitespace-pre-line"></div>
+      <div class="flex justify-end space-x-2">
+        <button id="policy-popup-cancel-btn" onclick="closePolicyPopup(false)" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 border border-slate-200 hover:bg-slate-50 transition">Cancel</button>
+        <button id="policy-popup-confirm-btn" onclick="closePolicyPopup(true)" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition shadow-sm">Proceed &amp; Submit</button>
       </div>
     </div>
   </div>
@@ -1917,18 +2062,22 @@
             const id = (arg.leave_type === 'wfh' ? 'WFH-' : 'REQ-') + Math.floor(Math.random() * 1000000);
             const now = new Date().toISOString();
             const canonicalUsername = await resolveCanonicalUsername(arg.username);
+            const payloadObj = {
+              request_id: id,
+              username: canonicalUsername,
+              start_date: arg.start_date,
+              end_date: arg.end_date,
+              leave_type: arg.leave_type,
+              reason: arg.reason,
+              status: arg.status || 'pending',
+              created_at: now
+            };
+            if (arg.attachment && arg.attachment.data) {
+              payloadObj.manager_comments = JSON.stringify({ attachment: arg.attachment });
+            }
             await supabaseFetch('/leave_requests', {
               method: 'POST',
-              body: JSON.stringify({
-                request_id: id,
-                username: canonicalUsername,
-                start_date: arg.start_date,
-                end_date: arg.end_date,
-                leave_type: arg.leave_type,
-                reason: arg.reason,
-                status: arg.status || 'pending',
-                created_at: now
-              })
+              body: JSON.stringify(payloadObj)
             });
             return { success: true };
             
@@ -2385,6 +2534,7 @@
       };
       state.devUsers = [];
       state.selectedMgrKanbanEmployee = '';
+      if (typeof _lastMgrPolicyPopupKey !== 'undefined') _lastMgrPolicyPopupKey = '';
       
       // Stop timer
       if (state.timerInterval) {
@@ -3031,6 +3181,7 @@
     function renderManagerDashboard() {
       renderAttendanceStats();
       renderWeeklyHoursChart();
+      evaluateManagerPolicyAlerts();
       
       let activeTabId = 'attendance';
       const activeTabBtn = document.querySelector('[id^="mgr-tab-"].border-b-2');
@@ -3739,7 +3890,7 @@
       const clAccrued = totalMonths > 0 ? totalMonths * 1.0 : 0;
       
       // Sum up CL taken in prior months (strictly between joining month and selected month)
-      const clTakenPrior = (state.managerData.leaves || [])
+      const clTakenPrior = Math.round((state.managerData.leaves || [])
         .filter(l => l && l.username && l.username.toLowerCase() === u)
         .filter(l => {
           const lp = (l.month || '').split('-');
@@ -3748,14 +3899,14 @@
           if (ly < startYear || (ly === startYear && lm < startMonth)) return false;
           return ly < parseInt(yearPart) || (ly === parseInt(yearPart) && lm < monthIndex);
         })
-        .reduce((sum, l) => sum + (parseFloat(l.casual_leaves) || 0), 0);
+        .reduce((sum, l) => sum + Math.round(parseFloat(l.casual_leaves) || 0), 0));
         
       let record = (state.managerData.leaves || []).find(l => l && l.username && l.username.toLowerCase() === u && l.month === currentM);
-      const clTaken = record ? parseFloat(record.casual_leaves) || 0 : 0;
-      const mlTaken = record ? parseFloat(record.medical_leaves) || 0 : 0;
+      const clTaken = record ? Math.round(parseFloat(record.casual_leaves) || 0) : 0;
+      const mlTaken = record ? Math.round(parseFloat(record.medical_leaves) || 0) : 0;
       
-      const remainingCL = Math.max(0, clAccrued - clTakenPrior - clTaken);
-      const remainingML = Math.max(0, 1.0 - mlTaken);
+      const remainingCL = Math.max(0, Math.round(clAccrued - clTakenPrior - clTaken));
+      const remainingML = Math.max(0, Math.round(1 - mlTaken));
       
       return {
         clAccrued,
@@ -3807,36 +3958,36 @@
           <!-- Casual Leaves Taken -->
           <td class="py-3.5 px-4 text-center">
             <div class="inline-flex items-center space-x-1.5 bg-slate-100/70 border border-slate-200/60 px-2 py-1 rounded-xl">
-              <button type="button" onclick="updateEmployeeLeaves('${username}', 'casual_taken', -0.5)" class="h-5 w-5 rounded-md hover:bg-slate-200 text-slate-500 font-extrabold flex items-center justify-center transition select-none">-</button>
-              <input type="number" step="0.5" min="0" id="input-cl-taken-${username}" value="${bal.clTaken.toFixed(1)}" oninput="setEmployeeLeaveDirect('${username}', 'casual_taken', this.value)" onchange="setEmployeeLeaveDirect('${username}', 'casual_taken', this.value)" class="w-14 text-center text-xs font-bold text-slate-800 bg-white border border-slate-200 rounded py-0.5 focus:outline-none focus:ring-1 focus:ring-brandBlue">
-              <button type="button" onclick="updateEmployeeLeaves('${username}', 'casual_taken', 0.5)" class="h-5 w-5 rounded-md hover:bg-slate-200 text-slate-500 font-extrabold flex items-center justify-center transition select-none">+</button>
+              <button type="button" onclick="updateEmployeeLeaves('${username}', 'casual_taken', -1)" class="h-5 w-5 rounded-md hover:bg-slate-200 text-slate-500 font-extrabold flex items-center justify-center transition select-none">-</button>
+              <input type="number" step="1" min="0" id="input-cl-taken-${username}" value="${Math.round(bal.clTaken)}" oninput="setEmployeeLeaveDirect('${username}', 'casual_taken', this.value, true)" onchange="setEmployeeLeaveDirect('${username}', 'casual_taken', this.value, false)" class="w-14 text-center text-xs font-bold text-slate-800 bg-white border border-slate-200 rounded py-0.5 focus:outline-none focus:ring-1 focus:ring-brandBlue">
+              <button type="button" onclick="updateEmployeeLeaves('${username}', 'casual_taken', 1)" class="h-5 w-5 rounded-md hover:bg-slate-200 text-slate-500 font-extrabold flex items-center justify-center transition select-none">+</button>
             </div>
           </td>
           
           <!-- Medical Leaves Taken -->
           <td class="py-3.5 px-4 text-center">
             <div class="inline-flex items-center space-x-1.5 bg-slate-100/70 border border-slate-200/60 px-2 py-1 rounded-xl">
-              <button type="button" onclick="updateEmployeeLeaves('${username}', 'medical_taken', -0.5)" class="h-5 w-5 rounded-md hover:bg-slate-200 text-slate-500 font-extrabold flex items-center justify-center transition select-none">-</button>
-              <input type="number" step="0.5" min="0" id="input-ml-taken-${username}" value="${bal.mlTaken.toFixed(1)}" oninput="setEmployeeLeaveDirect('${username}', 'medical_taken', this.value)" onchange="setEmployeeLeaveDirect('${username}', 'medical_taken', this.value)" class="w-14 text-center text-xs font-bold text-slate-800 bg-white border border-slate-200 rounded py-0.5 focus:outline-none focus:ring-1 focus:ring-brandBlue">
-              <button type="button" onclick="updateEmployeeLeaves('${username}', 'medical_taken', 0.5)" class="h-5 w-5 rounded-md hover:bg-slate-200 text-slate-500 font-extrabold flex items-center justify-center transition select-none">+</button>
+              <button type="button" onclick="updateEmployeeLeaves('${username}', 'medical_taken', -1)" class="h-5 w-5 rounded-md hover:bg-slate-200 text-slate-500 font-extrabold flex items-center justify-center transition select-none">-</button>
+              <input type="number" step="1" min="0" id="input-ml-taken-${username}" value="${Math.round(bal.mlTaken)}" oninput="setEmployeeLeaveDirect('${username}', 'medical_taken', this.value, true)" onchange="setEmployeeLeaveDirect('${username}', 'medical_taken', this.value, false)" class="w-14 text-center text-xs font-bold text-slate-800 bg-white border border-slate-200 rounded py-0.5 focus:outline-none focus:ring-1 focus:ring-brandBlue">
+              <button type="button" onclick="updateEmployeeLeaves('${username}', 'medical_taken', 1)" class="h-5 w-5 rounded-md hover:bg-slate-200 text-slate-500 font-extrabold flex items-center justify-center transition select-none">+</button>
             </div>
           </td>
           
           <!-- Remaining CL (Carried Forward) -->
           <td class="py-3.5 px-4 text-center bg-blue-50/30">
             <div class="inline-flex items-center space-x-1.5 bg-blue-100/60 border border-blue-200/60 px-2 py-1 rounded-xl">
-              <button type="button" onclick="updateEmployeeLeaves('${username}', 'remaining_cl', -0.5)" class="h-5 w-5 rounded-md hover:bg-blue-200 text-brandBlue font-extrabold flex items-center justify-center transition select-none">-</button>
-              <input type="number" step="0.5" min="0" id="input-rem-cl-${username}" value="${bal.remainingCL.toFixed(1)}" oninput="setEmployeeLeaveDirect('${username}', 'remaining_cl', this.value)" onchange="setEmployeeLeaveDirect('${username}', 'remaining_cl', this.value)" class="w-14 text-center text-xs font-bold text-brandBlue bg-white border border-blue-200 rounded py-0.5 focus:outline-none focus:ring-1 focus:ring-brandBlue">
-              <button type="button" onclick="updateEmployeeLeaves('${username}', 'remaining_cl', 0.5)" class="h-5 w-5 rounded-md hover:bg-blue-200 text-brandBlue font-extrabold flex items-center justify-center transition select-none">+</button>
+              <button type="button" onclick="updateEmployeeLeaves('${username}', 'remaining_cl', -1)" class="h-5 w-5 rounded-md hover:bg-blue-200 text-brandBlue font-extrabold flex items-center justify-center transition select-none">-</button>
+              <input type="number" step="1" min="0" id="input-rem-cl-${username}" value="${Math.round(bal.remainingCL)}" oninput="setEmployeeLeaveDirect('${username}', 'remaining_cl', this.value, true)" onchange="setEmployeeLeaveDirect('${username}', 'remaining_cl', this.value, false)" class="w-14 text-center text-xs font-bold text-brandBlue bg-white border border-blue-200 rounded py-0.5 focus:outline-none focus:ring-1 focus:ring-brandBlue">
+              <button type="button" onclick="updateEmployeeLeaves('${username}', 'remaining_cl', 1)" class="h-5 w-5 rounded-md hover:bg-blue-200 text-brandBlue font-extrabold flex items-center justify-center transition select-none">+</button>
             </div>
           </td>
           
           <!-- Remaining ML (This Month) -->
           <td class="py-3.5 pl-4 text-center bg-purple-50/30">
             <div class="inline-flex items-center space-x-1.5 bg-purple-100/60 border border-purple-200/60 px-2 py-1 rounded-xl">
-              <button type="button" onclick="updateEmployeeLeaves('${username}', 'remaining_ml', -0.5)" class="h-5 w-5 rounded-md hover:bg-purple-200 text-brandPurple font-extrabold flex items-center justify-center transition select-none">-</button>
-              <input type="number" step="0.5" min="0" max="1" id="input-rem-ml-${username}" value="${bal.remainingML.toFixed(1)}" oninput="setEmployeeLeaveDirect('${username}', 'remaining_ml', this.value)" onchange="setEmployeeLeaveDirect('${username}', 'remaining_ml', this.value)" class="w-14 text-center text-xs font-bold text-brandPurple bg-white border border-purple-200 rounded py-0.5 focus:outline-none focus:ring-1 focus:ring-brandPurple">
-              <button type="button" onclick="updateEmployeeLeaves('${username}', 'remaining_ml', 0.5)" class="h-5 w-5 rounded-md hover:bg-purple-200 text-brandPurple font-extrabold flex items-center justify-center transition select-none">+</button>
+              <button type="button" onclick="updateEmployeeLeaves('${username}', 'remaining_ml', -1)" class="h-5 w-5 rounded-md hover:bg-purple-200 text-brandPurple font-extrabold flex items-center justify-center transition select-none">-</button>
+              <input type="number" step="1" min="0" max="1" id="input-rem-ml-${username}" value="${Math.round(bal.remainingML)}" oninput="setEmployeeLeaveDirect('${username}', 'remaining_ml', this.value, true)" onchange="setEmployeeLeaveDirect('${username}', 'remaining_ml', this.value, false)" class="w-14 text-center text-xs font-bold text-brandPurple bg-white border border-purple-200 rounded py-0.5 focus:outline-none focus:ring-1 focus:ring-brandPurple">
+              <button type="button" onclick="updateEmployeeLeaves('${username}', 'remaining_ml', 1)" class="h-5 w-5 rounded-md hover:bg-purple-200 text-brandPurple font-extrabold flex items-center justify-center transition select-none">+</button>
             </div>
           </td>
         `;
@@ -3854,16 +4005,16 @@
       const elRemMl = document.getElementById(`input-rem-ml-${userKey}`);
       
       if (elClTaken && skipInputType !== 'casual_taken' && skipInputType !== 'casual') {
-        elClTaken.value = bal.clTaken.toFixed(1);
+        elClTaken.value = Math.round(bal.clTaken);
       }
       if (elMlTaken && skipInputType !== 'medical_taken' && skipInputType !== 'medical') {
-        elMlTaken.value = bal.mlTaken.toFixed(1);
+        elMlTaken.value = Math.round(bal.mlTaken);
       }
       if (elRemCl && skipInputType !== 'remaining_cl') {
-        elRemCl.value = bal.remainingCL.toFixed(1);
+        elRemCl.value = Math.round(bal.remainingCL);
       }
       if (elRemMl && skipInputType !== 'remaining_ml') {
-        elRemMl.value = bal.remainingML.toFixed(1);
+        elRemMl.value = Math.round(bal.remainingML);
       }
     }
 
@@ -3885,21 +4036,22 @@
         state.managerData.leaves.push(record);
       }
       
-      let clCurr = parseFloat(record.casual_leaves) || 0;
-      let mlCurr = parseFloat(record.medical_leaves) || 0;
-      let remCL = bal.remainingCL;
-      let remML = bal.remainingML;
+      let clCurr = Math.round(parseFloat(record.casual_leaves) || 0);
+      let mlCurr = Math.round(parseFloat(record.medical_leaves) || 0);
+      let remCL = Math.round(bal.remainingCL);
+      let remML = Math.round(bal.remainingML);
+      const stepDelta = Math.round(change);
       
       if (actionType === 'casual_taken' || actionType === 'casual') {
-        record.casual_leaves = Math.max(0, clCurr + change);
+        record.casual_leaves = Math.max(0, clCurr + stepDelta);
       } else if (actionType === 'medical_taken' || actionType === 'medical') {
-        record.medical_leaves = Math.max(0, mlCurr + change);
+        record.medical_leaves = Math.max(0, mlCurr + stepDelta);
       } else if (actionType === 'remaining_cl') {
-        const targetRemCL = Math.max(0, remCL + change);
-        record.casual_leaves = Math.max(0, bal.clAccrued - bal.clTakenPrior - targetRemCL);
+        const targetRemCL = Math.max(0, remCL + stepDelta);
+        record.casual_leaves = Math.max(0, Math.round(bal.clAccrued - bal.clTakenPrior - targetRemCL));
       } else if (actionType === 'remaining_ml') {
-        const targetRemML = Math.max(0, remML + change);
-        record.medical_leaves = Math.max(0, 1.0 - targetRemML);
+        const targetRemML = Math.max(0, Math.min(1, remML + stepDelta));
+        record.medical_leaves = Math.max(0, Math.round(1 - targetRemML));
       }
       
       const changeKey = userKey + "_" + month;
@@ -3914,9 +4066,10 @@
       updateLeavesSaveButtonState();
     }
 
-    function setEmployeeLeaveDirect(username, actionType, rawVal) {
-      const val = parseFloat(rawVal);
-      if (isNaN(val) || val < 0) return;
+    function setEmployeeLeaveDirect(username, actionType, rawVal, skipSelf = false) {
+      const parsed = parseFloat(rawVal);
+      if (isNaN(parsed) || parsed < 0) return;
+      const val = Math.round(parsed);
       
       const monthInput = document.getElementById('mgr-leaves-month');
       const month = monthInput ? monthInput.value || getCurrentMonthString() : getCurrentMonthString();
@@ -3942,7 +4095,7 @@
       } else if (actionType === 'remaining_cl') {
         record.casual_leaves = Math.max(0, bal.clAccrued - bal.clTakenPrior - val);
       } else if (actionType === 'remaining_ml') {
-        record.medical_leaves = Math.max(0, 1.0 - val);
+        record.medical_leaves = Math.max(0, Math.round(1 - Math.min(1, val)));
       }
       
       const changeKey = userKey + "_" + month;
@@ -3953,7 +4106,7 @@
         medical_leaves: record.medical_leaves
       };
       
-      refreshUserLeaveRowDOM(userKey, month, actionType);
+      refreshUserLeaveRowDOM(userKey, month, skipSelf ? actionType : null);
       updateLeavesSaveButtonState();
     }
 
@@ -4054,7 +4207,7 @@
       const totalMonths = (yearDiff * 12) + monthDiff + 1; // 1-based index
       const clAccrued = totalMonths > 0 ? totalMonths * 1.0 : 0;
       
-      const clTakenUpToNow = (state.userLeaves || [])
+      const clTakenUpToNow = Math.round((state.userLeaves || [])
         .filter(l => {
           const lp = (l.month || '').split('-');
           const ly = parseInt(lp[0]);
@@ -4062,16 +4215,16 @@
           if (ly < startYear || (ly === startYear && lm < startMonth)) return false;
           return ly < parseInt(yearPart) || (ly === parseInt(yearPart) && lm <= monthIndex);
         })
-        .reduce((sum, l) => sum + (parseFloat(l.casual_leaves) || 0), 0);
+        .reduce((sum, l) => sum + Math.round(parseFloat(l.casual_leaves) || 0), 0));
         
-      const remainingCL = Math.max(0, clAccrued - clTakenUpToNow);
+      const remainingCL = Math.max(0, Math.round(clAccrued - clTakenUpToNow));
       
       const currentMonthRecord = (state.userLeaves || []).find(l => l.month === currentMonth);
-      const mlTaken = currentMonthRecord ? parseFloat(currentMonthRecord.medical_leaves) || 0 : 0;
-      const remainingML = Math.max(0, 1.0 - mlTaken);
+      const mlTaken = currentMonthRecord ? Math.round(parseFloat(currentMonthRecord.medical_leaves) || 0) : 0;
+      const remainingML = Math.max(0, Math.round(1 - mlTaken));
       
-      document.getElementById('emp-cl-remaining').innerText = remainingCL.toFixed(1);
-      document.getElementById('emp-ml-remaining').innerText = remainingML.toFixed(1);
+      document.getElementById('emp-cl-remaining').innerText = remainingCL;
+      document.getElementById('emp-ml-remaining').innerText = remainingML;
       
       const tbody = document.getElementById('emp-leave-request-rows');
       if (tbody) {
@@ -4082,7 +4235,7 @@
         if (requests.length === 0) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="6" class="text-center py-4 text-slate-400 text-xs italic">No leave applications submitted.</td>
+              <td colspan="7" class="text-center py-4 text-slate-400 text-xs italic">No leave applications submitted.</td>
             </tr>
           `;
           return;
@@ -4102,6 +4255,7 @@
           }
           
           const appliedDate = (r.created_at || '').split('T')[0].split(' ')[0] || '-';
+          const docCell = renderDocCellHtml(r);
           const actionCell = st === 'pending'
             ? `<button onclick="withdrawEmployeeRequest('${r.request_id}', 'leave')" class="px-2.5 py-1 text-[10px] font-bold bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 hover:border-red-200 rounded-lg transition">Withdraw</button>`
             : `<span class="text-[10px] text-slate-300">-</span>`;
@@ -4112,6 +4266,7 @@
             <td class="py-2.5 pr-4">${r.start_date} to ${r.end_date}</td>
             <td class="py-2.5 px-4 capitalize">${r.leave_type}</td>
             <td class="py-2.5 px-4 text-slate-500">${r.reason || '-'}</td>
+            <td class="py-2.5 px-4">${docCell}</td>
             <td class="py-2.5 px-4">
               <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeColor} capitalize">${statusLabel}</span>
             </td>
@@ -4120,6 +4275,303 @@
           `;
           tbody.appendChild(row);
         });
+      }
+      updateLeaveFormDocPolicyUI();
+    }
+
+    // ---------- DOCUMENT UPLOAD & POLICY POPUP HELPERS ----------
+
+    function countInclusiveDays(startDate, endDate) {
+      if (!startDate) return 0;
+      const e = endDate || startDate;
+      if (e < startDate) return 0;
+      const s = new Date(startDate + 'T12:00:00');
+      const end = new Date(e + 'T12:00:00');
+      return Math.round((end - s) / (1000 * 60 * 60 * 24)) + 1;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function clearDocInput(kind) {
+      const inpId = kind === 'wfh' ? 'emp-wfh-doc-file' : 'leave-doc-file';
+      const inp = document.getElementById(inpId);
+      if (inp) inp.value = '';
+      if (kind === 'wfh') updateWfhFormDocPolicyUI();
+      else updateLeaveFormDocPolicyUI();
+    }
+
+    function readAttachmentFile(fileInput) {
+      return new Promise((resolve, reject) => {
+        if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+          resolve(null);
+          return;
+        }
+        const file = fileInput.files[0];
+        const maxBytes = 2 * 1024 * 1024; // 2 MB limit for safe DB text storage
+        if (file.size > maxBytes) {
+          reject(new Error(`File "${file.name}" is ${(file.size / (1024 * 1024)).toFixed(2)} MB. Please upload a document under 2 MB.`));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve({
+          name: file.name,
+          type: file.type || 'application/octet-stream',
+          size: file.size,
+          data: reader.result
+        });
+        reader.onerror = () => reject(new Error('Failed to read the selected document.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getRecordAttachment(record) {
+      if (!record || !record.manager_comments) return null;
+      try {
+        const raw = typeof record.manager_comments === 'string' ? record.manager_comments.trim() : '';
+        if (!raw.startsWith('{')) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.attachment && parsed.attachment.data) {
+          return parsed.attachment;
+        }
+      } catch (e) {
+        return null;
+      }
+      return null;
+    }
+
+    function renderDocCellHtml(record) {
+      const att = getRecordAttachment(record);
+      if (!att) return `<span class="text-[10px] text-slate-300">-</span>`;
+      const shortName = att.name && att.name.length > 18 ? att.name.slice(0, 15) + '...' : (att.name || 'Document');
+      return `<button type="button" onclick="viewRequestDocument('${record.request_id}')" class="inline-flex items-center px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[10px] font-bold transition" title="${escapeHtml(att.name || 'View Document')}">📎 ${escapeHtml(shortName)}</button>`;
+    }
+
+    function viewRequestDocument(requestId) {
+      const pool = [...(state.userLeaveRequests || []), ...(state.managerData.leave_requests || [])];
+      const rec = pool.find(r => r && r.request_id === requestId);
+      const att = getRecordAttachment(rec);
+      if (!att) {
+        alert('Document attachment could not be found for this request.');
+        return;
+      }
+      const modal = document.getElementById('modal-doc-preview');
+      const titleEl = document.getElementById('doc-preview-title');
+      const metaEl = document.getElementById('doc-preview-meta');
+      const dlBtn = document.getElementById('doc-preview-download-btn');
+      const bodyEl = document.getElementById('doc-preview-body');
+
+      if (titleEl) titleEl.innerText = att.name || 'Supporting Document';
+      const kb = att.size ? `${Math.max(1, Math.round(att.size / 1024))} KB` : '';
+      if (metaEl) metaEl.innerText = `${rec.username || ''} • ${rec.start_date || ''} to ${rec.end_date || rec.start_date || ''}${kb ? ' • ' + kb : ''}`;
+      if (dlBtn) {
+        dlBtn.href = att.data;
+        dlBtn.download = att.name || 'supporting-document';
+      }
+      if (bodyEl) {
+        if ((att.type || '').startsWith('image/')) {
+          bodyEl.innerHTML = `<img src="${att.data}" alt="${escapeHtml(att.name)}" class="max-h-[65vh] max-w-full rounded-xl shadow-sm object-contain">`;
+        } else if ((att.type || '') === 'application/pdf' || (att.name || '').toLowerCase().endsWith('.pdf')) {
+          bodyEl.innerHTML = `<iframe src="${att.data}" class="w-full h-[65vh] rounded-xl border border-slate-200 bg-white"></iframe>`;
+        } else {
+          bodyEl.innerHTML = `<div class="text-center space-y-2 py-8"><p class="text-xs font-bold text-slate-700">${escapeHtml(att.name || 'Document')}</p><p class="text-[11px] text-slate-500">Preview is not supported for this file format. Click Download above to open it.</p></div>`;
+        }
+      }
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeDocPreviewModal() {
+      const modal = document.getElementById('modal-doc-preview');
+      const bodyEl = document.getElementById('doc-preview-body');
+      if (modal) modal.classList.add('hidden');
+      if (bodyEl) bodyEl.innerHTML = '';
+    }
+
+    let _policyPopupResolver = null;
+    function showPolicyPopup({ badge = 'Policy Alert', title = 'Policy Notification', message = '', confirmText = 'Proceed & Submit', cancelText = 'Cancel', showCancel = true, isAlertStyle = false }) {
+      return new Promise(resolve => {
+        const modal = document.getElementById('modal-policy-popup');
+        if (!modal) {
+          resolve(showCancel ? confirm(`${title}\n\n${message}`) : (alert(`${title}\n\n${message}`), true));
+          return;
+        }
+        _policyPopupResolver = resolve;
+        const badgeEl = document.getElementById('policy-popup-badge');
+        const titleEl = document.getElementById('policy-popup-title');
+        const msgEl = document.getElementById('policy-popup-message');
+        const cancelBtn = document.getElementById('policy-popup-cancel-btn');
+        const confirmBtn = document.getElementById('policy-popup-confirm-btn');
+
+        if (badgeEl) {
+          badgeEl.innerText = badge;
+          badgeEl.className = isAlertStyle
+            ? 'inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-100 text-rose-700 mb-1'
+            : 'inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 mb-1';
+        }
+        if (titleEl) titleEl.innerText = title;
+        if (msgEl) msgEl.innerText = message;
+        if (cancelBtn) {
+          cancelBtn.innerText = cancelText;
+          if (showCancel) cancelBtn.classList.remove('hidden');
+          else cancelBtn.classList.add('hidden');
+        }
+        if (confirmBtn) confirmBtn.innerText = confirmText;
+        modal.classList.remove('hidden');
+      });
+    }
+
+    function closePolicyPopup(accepted) {
+      const modal = document.getElementById('modal-policy-popup');
+      if (modal) modal.classList.add('hidden');
+      if (_policyPopupResolver) {
+        const res = _policyPopupResolver;
+        _policyPopupResolver = null;
+        res(Boolean(accepted));
+      }
+    }
+
+    /** Determine if a Medical Leave request exceeds the 1 day/month policy allowance */
+    function isExtraMedicalLeaveRequest(username, startDate, endDate, leavesArr, requestsArr, excludeRequestId = null) {
+      if (!startDate) return { isExtra: false, reqDays: 0, usedDays: 0, pendingDays: 0 };
+      const u = (username || '').trim().toLowerCase();
+      const reqDays = countInclusiveDays(startDate, endDate || startDate);
+      const monthStr = startDate.substring(0, 7);
+
+      const rec = (leavesArr || []).find(l => l && (l.username || '').trim().toLowerCase() === u && l.month === monthStr);
+      const usedDays = rec ? Math.round(parseFloat(rec.medical_leaves) || 0) : 0;
+
+      const pendingDays = (requestsArr || []).filter(r => {
+        if (!r || (r.username || '').trim().toLowerCase() !== u) return false;
+        if (excludeRequestId && r.request_id === excludeRequestId) return false;
+        if ((r.leave_type || '').toLowerCase() !== 'medical') return false;
+        const st = (r.status || '').toLowerCase();
+        if (st !== 'pending') return false;
+        return (r.start_date || '').startsWith(monthStr);
+      }).reduce((sum, r) => sum + countInclusiveDays(r.start_date, r.end_date || r.start_date), 0);
+
+      const isExtra = reqDays > 1 || (usedDays + pendingDays + reqDays) > 1;
+      return { isExtra, reqDays, usedDays, pendingDays, monthStr };
+    }
+
+    /** Determine if a WFH request is an Extra / Multi-day WFH request (>1 day/week) */
+    function isExtraWfhRequest(username, startDate, endDate, wfhRecordsArr, excludeRequestId = null) {
+      if (!startDate) return { isExtra: false, reqDays: 0 };
+      const reqDays = countInclusiveDays(startDate, endDate || startDate);
+      if (reqDays > 1) return { isExtra: true, reqDays, reason: 'Multi-day WFH duration (>1 day/week)' };
+      const u = (username || '').trim().toLowerCase();
+      const monday = getWeekStartForDate(startDate);
+      const monStr = dateToStr(monday);
+      const sunStr = dateToStr(new Date(monday.getTime() + 6 * 86400000));
+      const sameWeekCount = (wfhRecordsArr || []).filter(r => {
+        if (!r || (r.username || '').trim().toLowerCase() !== u) return false;
+        if (excludeRequestId && r.request_id === excludeRequestId) return false;
+        if ((r.leave_type || '').toLowerCase() !== 'wfh') return false;
+        const st = (r.status || '').toLowerCase();
+        if (st === 'rejected' || st === 'cancelled' || st === 'withdrawn') return false;
+        const rs = (r.start_date || '').trim();
+        const re = (r.end_date || rs).trim();
+        return rs <= sunStr && re >= monStr;
+      }).length;
+      return { isExtra: sameWeekCount > 0, reqDays, reason: sameWeekCount > 0 ? 'Additional WFH in same week (>1 day/week)' : '' };
+    }
+
+    function updateLeaveFormDocPolicyUI() {
+      const startDate = document.getElementById('leave-start-date')?.value || '';
+      const endDate = document.getElementById('leave-end-date')?.value || startDate;
+      const leaveType = document.getElementById('leave-type')?.value || 'casual';
+      const fileInput = document.getElementById('leave-doc-file');
+      const reqBadge = document.getElementById('leave-doc-req-badge');
+      const clearBtn = document.getElementById('leave-doc-clear-btn');
+      const previewInfo = document.getElementById('leave-doc-preview-info');
+      const warnBox = document.getElementById('leave-policy-inline-warn');
+
+      const days = countInclusiveDays(startDate, endDate);
+      const isLong = days > 1;
+
+      if (reqBadge) {
+        if (isLong) {
+          reqBadge.innerText = `Compulsory (${days} days)`;
+          reqBadge.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-200';
+        } else {
+          reqBadge.innerText = 'Optional (Compulsory for >1 day)';
+          reqBadge.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600';
+        }
+      }
+
+      if (fileInput && fileInput.files && fileInput.files.length > 0) {
+        const f = fileInput.files[0];
+        if (clearBtn) clearBtn.classList.remove('hidden');
+        if (previewInfo) {
+          previewInfo.innerText = `Attached: ${f.name} (${Math.max(1, Math.round(f.size / 1024))} KB)`;
+          previewInfo.classList.remove('hidden');
+        }
+      } else {
+        if (clearBtn) clearBtn.classList.add('hidden');
+        if (previewInfo) previewInfo.classList.add('hidden');
+      }
+
+      if (warnBox) {
+        const msgs = [];
+        if (isLong) {
+          msgs.push(`<strong>Document Required:</strong> Leaves longer than 1 day (${days} days selected) require a supporting document upload.`);
+        }
+        if (leaveType === 'medical' && startDate && state.currentUser) {
+          const mlCheck = isExtraMedicalLeaveRequest(state.currentUser.username, startDate, endDate, state.userLeaves, state.userLeaveRequests);
+          if (mlCheck.isExtra) {
+            msgs.push(`<strong>Extra Medical Leave Policy Alert:</strong> Standard ML limit is 1 day/month (${mlCheck.usedDays} used, ${mlCheck.pendingDays} pending in ${mlCheck.monthStr}). This extra ML request will trigger a policy confirmation and notify your manager.`);
+          }
+        }
+        if (msgs.length > 0) {
+          warnBox.innerHTML = msgs.join('<br>');
+          warnBox.classList.remove('hidden');
+        } else {
+          warnBox.classList.add('hidden');
+        }
+      }
+    }
+
+    function updateWfhFormDocPolicyUI() {
+      const startDate = document.getElementById('emp-wfh-req-start')?.value || '';
+      const endDate = document.getElementById('emp-wfh-req-end')?.value || startDate;
+      const fileInput = document.getElementById('emp-wfh-doc-file');
+      const reqBadge = document.getElementById('wfh-doc-req-badge');
+      const clearBtn = document.getElementById('wfh-doc-clear-btn');
+      const previewInfo = document.getElementById('wfh-doc-preview-info');
+      const warnBox = document.getElementById('wfh-policy-inline-warn');
+
+      const days = countInclusiveDays(startDate, endDate);
+      const isLong = days > 1;
+
+      if (reqBadge) {
+        if (isLong) {
+          reqBadge.innerText = `Compulsory (${days} days)`;
+          reqBadge.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 border border-rose-200';
+        } else {
+          reqBadge.innerText = 'Optional (Compulsory for >1 day)';
+          reqBadge.className = 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600';
+        }
+      }
+
+      if (fileInput && fileInput.files && fileInput.files.length > 0) {
+        const f = fileInput.files[0];
+        if (clearBtn) clearBtn.classList.remove('hidden');
+        if (previewInfo) {
+          previewInfo.innerText = `Attached: ${f.name} (${Math.max(1, Math.round(f.size / 1024))} KB)`;
+          previewInfo.classList.remove('hidden');
+        }
+      } else {
+        if (clearBtn) clearBtn.classList.add('hidden');
+        if (previewInfo) previewInfo.classList.add('hidden');
+      }
+
+      if (warnBox) {
+        if (isLong) {
+          warnBox.innerHTML = `<strong>Extra WFH & Document Required:</strong> Multi-day WFH (${days} days) exceeds the 1 day/week standard policy. Uploading a supporting document is compulsory and will notify your manager.`;
+          warnBox.classList.remove('hidden');
+        } else {
+          warnBox.classList.add('hidden');
+        }
       }
     }
 
@@ -4147,9 +4599,10 @@
 
     async function submitLeaveRequest() {
       const startDate = document.getElementById('leave-start-date').value;
-      const endDate = document.getElementById('leave-end-date').value;
+      const endDate = document.getElementById('leave-end-date').value || startDate;
       const leaveType = document.getElementById('leave-type').value;
       const reason = document.getElementById('leave-reason').value.trim();
+      const fileInput = document.getElementById('leave-doc-file');
       
       if (!startDate || !endDate) {
         alert("Please specify both start and end dates.");
@@ -4160,6 +4613,47 @@
         alert("Start date cannot be after the end date.");
         return;
       }
+
+      const dayCount = countInclusiveDays(startDate, endDate);
+      const hasFile = fileInput && fileInput.files && fileInput.files.length > 0;
+
+      // Compulsory document upload for >1 day leave
+      if (dayCount > 1 && !hasFile) {
+        await showPolicyPopup({
+          badge: 'Document Required',
+          title: 'Supporting Document Compulsory',
+          message: `You are requesting ${dayCount} days of leave (${startDate} to ${endDate}).\n\nAs per portal policy, uploading a supporting document is compulsory for any leave request longer than 1 day. Please attach your document and try again.`,
+          confirmText: 'OK, I will upload',
+          showCancel: false,
+          isAlertStyle: true
+        });
+        return;
+      }
+
+      // Extra Medical Leave policy popup
+      if (leaveType === 'medical' && state.currentUser) {
+        const mlCheck = isExtraMedicalLeaveRequest(state.currentUser.username, startDate, endDate, state.userLeaves, state.userLeaveRequests);
+        if (mlCheck.isExtra) {
+          const confirmed = await showPolicyPopup({
+            badge: 'Extra Medical Leave Policy',
+            title: 'Extra Medical Leave Request Confirmation',
+            message: `Standard policy provides 1 Medical Leave per month (does not carry forward).\n\n• Month: ${mlCheck.monthStr}\n• Already used this month: ${mlCheck.usedDays} day(s)\n• Pending ML requests: ${mlCheck.pendingDays} day(s)\n• Currently requesting: ${mlCheck.reqDays} day(s)\n\nThis extra Medical Leave request will be flagged to your manager for special review under the new policy.`,
+            confirmText: 'Acknowledge & Submit',
+            cancelText: 'Cancel'
+          });
+          if (!confirmed) return;
+        }
+      }
+
+      let attachment = null;
+      if (hasFile) {
+        try {
+          attachment = await readAttachmentFile(fileInput);
+        } catch (err) {
+          alert(err.message || 'Could not attach document.');
+          return;
+        }
+      }
       
       toggleLoader(true);
       const res = await callPython('api_request', {
@@ -4168,7 +4662,8 @@
         start_date: startDate,
         end_date: endDate,
         leave_type: leaveType,
-        reason: reason
+        reason: reason,
+        attachment: attachment
       });
       toggleLoader(false);
       
@@ -4177,6 +4672,7 @@
         document.getElementById('leave-start-date').value = '';
         document.getElementById('leave-end-date').value = '';
         document.getElementById('leave-reason').value = '';
+        clearDocInput('leave');
         loadEmployeeData();
       } else {
         alert("Failed to submit request: " + (res.error || "Network error"));
@@ -4193,7 +4689,7 @@
         if (requests.length === 0) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="6" class="text-center py-6 text-slate-400 text-xs italic">No leave applications found in database.</td>
+              <td colspan="7" class="text-center py-6 text-slate-400 text-xs italic">No leave applications found in database.</td>
             </tr>
           `;
           return;
@@ -4215,6 +4711,14 @@
             badgeColor = "bg-slate-100 text-slate-500 border border-slate-200";
             statusLabel = "Withdrawn";
           }
+
+          let extraBadge = '';
+          if ((r.leave_type || '').toLowerCase() === 'medical') {
+            const mlCheck = isExtraMedicalLeaveRequest(r.username, r.start_date, r.end_date, state.managerData.leaves, state.managerData.leave_requests, r.request_id);
+            if (mlCheck.isExtra) {
+              extraBadge = ` <span class="ml-1 inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-rose-100 text-rose-700 border border-rose-200 uppercase">Extra ML</span>`;
+            }
+          }
           
           let actionButtons = '';
           if (st === 'pending') {
@@ -4230,13 +4734,15 @@
             actionButtons = `<span class="text-[10px] text-slate-400 italic">${st === 'cancelled' || st === 'withdrawn' ? 'Withdrawn' : 'Processed'}</span>`;
           }
           
+          const docCell = renderDocCellHtml(r);
           const row = document.createElement('tr');
           row.className = "border-b border-slate-50 hover:bg-slate-50/50 transition";
           row.innerHTML = `
             <td class="py-3 px-4 font-bold text-slate-800 capitalize">${r.username}</td>
             <td class="py-3 px-4">${r.start_date} to ${r.end_date}</td>
-            <td class="py-3 px-4 capitalize">${r.leave_type}</td>
+            <td class="py-3 px-4 capitalize">${r.leave_type}${extraBadge}</td>
             <td class="py-3 px-4 text-slate-500">${r.reason || '-'}</td>
+            <td class="py-3 px-4">${docCell}</td>
             <td class="py-3 px-4">
               <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeColor} capitalize">${statusLabel}</span>
             </td>
@@ -4615,14 +5121,15 @@
       if (action === 'apply_leave') {
         let mockRequests = JSON.parse(localStorage.getItem('mock_leave_requests') || '[]');
         mockRequests.push({
-          request_id: 'REQ-' + Math.floor(Math.random() * 1000000),
+          request_id: (data.leave_type === 'wfh' ? 'WFH-' : 'REQ-') + Math.floor(Math.random() * 1000000),
           username: data.username,
           start_date: data.start_date,
           end_date: data.end_date,
           leave_type: data.leave_type,
           reason: data.reason,
-          status: 'pending',
-          created_at: new Date().toISOString()
+          status: data.status || 'pending',
+          created_at: new Date().toISOString(),
+          manager_comments: (data.attachment && data.attachment.data) ? JSON.stringify({ attachment: data.attachment }) : ''
         });
         localStorage.setItem('mock_leave_requests', JSON.stringify(mockRequests));
         return { success: true };
@@ -4953,7 +5460,7 @@
         tbody.innerHTML = '';
         const sorted = [...wfhRecords].sort((a, b) => new Date(b.start_date) - new Date(a.start_date));
         if (sorted.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-slate-400 text-xs italic">No WFH records found. Your manager will assign WFH days.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-slate-400 text-xs italic">No WFH records found. Your manager will assign WFH days.</td></tr>`;
         } else {
           sorted.forEach(r => {
             const st = (r.status || 'pending').toLowerCase();
@@ -4971,6 +5478,7 @@
               ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">Duration Range</span>`
               : dayName(r.start_date);
 
+            const docCell = renderDocCellHtml(r);
             const actionCell = st === 'pending'
               ? `<button onclick="withdrawEmployeeRequest('${r.request_id}', 'wfh')" class="px-2 py-1 text-[10px] font-bold bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 hover:border-red-200 rounded-lg transition">Withdraw</button>`
               : `<span class="text-[10px] text-slate-300">-</span>`;
@@ -4981,6 +5489,7 @@
               <td class="py-2.5 px-3">${dateDisplay}</td>
               <td class="py-2.5 px-3">${dayDisplay}</td>
               <td class="py-2.5 px-3 text-slate-500">${typeLabel}${r.reason ? ` — <span class="text-slate-600 font-normal italic">"${r.reason}"</span>` : ''}</td>
+              <td class="py-2.5 px-3">${docCell}</td>
               <td class="py-2.5 px-3">${wfhStatusBadge(r.status)}</td>
               <td class="py-2.5 px-3 text-right">${actionCell}</td>
             `;
@@ -4988,12 +5497,14 @@
           });
         }
       }
+      updateWfhFormDocPolicyUI();
     }
 
     async function submitWfhChangeRequest() {
       const startDate = document.getElementById('emp-wfh-req-start')?.value;
       const endDate = document.getElementById('emp-wfh-req-end')?.value || startDate;
       const reason = document.getElementById('emp-wfh-req-reason')?.value?.trim();
+      const fileInput = document.getElementById('emp-wfh-doc-file');
       const username = state.currentUser ? state.currentUser.username : '';
 
       if (!startDate) {
@@ -5006,7 +5517,22 @@
         return;
       }
 
+      const dayCount = countInclusiveDays(startDate, endDate);
       const isDuration = (startDate !== endDate);
+      const hasFile = fileInput && fileInput.files && fileInput.files.length > 0;
+
+      // Compulsory document upload for >1 day WFH
+      if (dayCount > 1 && !hasFile) {
+        await showPolicyPopup({
+          badge: 'Document Required',
+          title: 'Supporting Document Compulsory',
+          message: `You are requesting ${dayCount} days of WFH (${startDate} to ${endDate}).\n\nAs per portal policy, uploading a supporting document (approval note / medical proof) is compulsory for WFH requests longer than 1 day. Please attach your document and try again.`,
+          confirmText: 'OK, I will upload',
+          showCancel: false,
+          isAlertStyle: true
+        });
+        return;
+      }
 
       // In duration requests, require a reason explaining manager permission
       if (isDuration && !reason) {
@@ -5057,6 +5583,26 @@
           alert(`You already have a WFH ${existingStatus === 'approved' ? 'schedule' : 'request'} for ${dName} that week (${hasExisting.start_date}). Only 1 WFH day per week is allowed unless requesting an approved duration.${withdrawHint}`);
           return;
         }
+      } else {
+        // Extra / Multi-day WFH policy confirmation popup
+        const confirmed = await showPolicyPopup({
+          badge: 'Extra WFH Policy Alert',
+          title: 'Multi-Day / Extra WFH Request Confirmation',
+          message: `Standard policy allows 1 day WFH per week (Wednesday default).\n\n• Requested duration: ${friendlyDate(startDate)} to ${friendlyDate(endDate)} (${dayCount} days)\n• Supporting document: Attached\n\nThis extra WFH request will be flagged to your manager for approval under the new policy.`,
+          confirmText: 'Acknowledge & Submit',
+          cancelText: 'Cancel'
+        });
+        if (!confirmed) return;
+      }
+
+      let attachment = null;
+      if (hasFile) {
+        try {
+          attachment = await readAttachmentFile(fileInput);
+        } catch (err) {
+          alert(err.message || 'Could not attach document.');
+          return;
+        }
       }
 
       toggleLoader(true);
@@ -5067,7 +5613,8 @@
         end_date: endDate,
         leave_type: 'wfh',
         reason: reason || (isDuration ? 'Special duration WFH request' : 'Employee day-change request'),
-        status: 'pending'
+        status: 'pending',
+        attachment: attachment
       });
       toggleLoader(false);
 
@@ -5078,6 +5625,7 @@
         if (document.getElementById('emp-wfh-req-start')) document.getElementById('emp-wfh-req-start').value = '';
         if (document.getElementById('emp-wfh-req-end')) document.getElementById('emp-wfh-req-end').value = '';
         if (document.getElementById('emp-wfh-req-reason')) document.getElementById('emp-wfh-req-reason').value = '';
+        clearDocInput('wfh');
         loadEmployeeData();
       } else {
         alert('Failed to submit WFH request: ' + (res.error || 'Network error'));
@@ -5506,7 +6054,7 @@
       if (histCountBadge) histCountBadge.innerText = filtered.length;
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-slate-400 text-xs italic">No WFH historical records match the selected filters.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-8 text-slate-400 text-xs italic">No WFH historical records match the selected filters.</td></tr>`;
         return;
       }
 
@@ -5534,6 +6082,7 @@
           typeBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-100">Day Swap</span>`;
         }
 
+        const docCell = renderDocCellHtml(r);
         const statusHtml = wfhStatusBadge(r.status);
         const loggedDate = (r.created_at || '').split('T')[0] || '-';
 
@@ -5550,6 +6099,7 @@
           </td>
           <td class="py-3 px-4">${typeBadge}</td>
           <td class="py-3 px-4 text-xs text-slate-600 max-w-xs truncate" title="${r.reason || '-'}">${r.reason || '-'}</td>
+          <td class="py-3 px-4">${docCell}</td>
           <td class="py-3 px-4">${statusHtml}</td>
           <td class="py-3 px-4 text-xs text-slate-400">${loggedDate}</td>
           <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
@@ -5582,16 +6132,251 @@
       }
     }
 
+    // ============================================================
+    // MANAGER CSV & MULTI-SHEET EXCEL EXPORTS (ALL MODULES)
+    // ============================================================
+
+    function downloadCsvRows(filename, headers, rows) {
+      const esc = val => `"${String(val === null || val === undefined ? '' : val).replace(/"/g, '""')}"`;
+      let csv = headers.map(esc).join(',') + '\n';
+      rows.forEach(r => {
+        csv += r.map(esc).join(',') + '\n';
+      });
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function getAttendanceExportRows() {
+      const logs = [...(state.managerData.time_logs || [])].filter(l => l && l.username && l.username.toLowerCase() !== 'hana' && l.username.toLowerCase() !== 'sai');
+      logs.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      return logs.map(l => {
+        const isLoggedOut = (l.logout_time !== null && l.logout_time !== undefined && l.logout_time.toString().trim() !== '' && l.logout_time !== '--:--:--');
+        const status = (!isLoggedOut && Boolean(l.login_time)) ? 'Active' : 'Offline';
+        return [
+          l.username || '',
+          l.date || '',
+          l.login_time ? formatTimeTo12h(l.login_time) : '',
+          l.logout_time ? formatTimeTo12h(l.logout_time) : '',
+          (l.total_hours !== '' && l.total_hours !== null && l.total_hours !== undefined) ? Number(l.total_hours).toFixed(2) : '',
+          status
+        ];
+      });
+    }
+
+    function exportAttendanceCsv() {
+      const rows = getAttendanceExportRows();
+      if (rows.length === 0) { alert('No attendance records available to export.'); return; }
+      downloadCsvRows(`PeriFerry_Attendance_${dateToStr(new Date())}.csv`, ['Employee', 'Date', 'Log In', 'Log Out', 'Total Hours', 'Status'], rows);
+    }
+
+    function getTimelineExportRows() {
+      const selectedDate = document.getElementById('mgr-timeline-date')?.value || getLocalDateString();
+      const logs = (state.managerData.time_logs || []).filter(l => l && l.username && l.username.toLowerCase() !== 'hana' && l.username.toLowerCase() !== 'sai');
+      const defaultUsers = ['anurag', 'sreedha', 'soumita', 'manohar', 'edyn', 'nishant'];
+      const devUsersList = (state.devUsers || []).map(u => (u.username || '').trim().toLowerCase());
+      const allUsers = [...new Set([...defaultUsers, ...devUsersList, ...logs.map(l => l.username.toLowerCase())])].filter(u => u && u !== 'hana' && u !== 'sai');
+
+      return allUsers.map(username => {
+        const userLog = logs.find(l => l.username.toLowerCase() === username && l.date === selectedDate);
+        if (!userLog) return [username, selectedDate, '-', '-', '0', 'Absent / Offline'];
+        const isLoggedOut = (userLog.logout_time !== null && userLog.logout_time !== undefined && userLog.logout_time.toString().trim() !== '' && userLog.logout_time !== '--:--:--');
+        return [
+          username,
+          selectedDate,
+          formatTimeTo12h(userLog.login_time),
+          userLog.logout_time ? formatTimeTo12h(userLog.logout_time) : 'Active Now',
+          (userLog.total_hours !== '' && userLog.total_hours !== null && userLog.total_hours !== undefined) ? Number(userLog.total_hours).toFixed(2) : 'Running',
+          (!isLoggedOut && Boolean(userLog.login_time)) ? 'Active' : 'Completed'
+        ];
+      });
+    }
+
+    function exportTimelineCsv() {
+      const selectedDate = document.getElementById('mgr-timeline-date')?.value || getLocalDateString();
+      const rows = getTimelineExportRows();
+      if (rows.length === 0) { alert('No timeline entries to export.'); return; }
+      downloadCsvRows(`PeriFerry_Timeline_${selectedDate}.csv`, ['Employee', 'Date', 'In Time', 'Out Time', 'Duration (hrs)', 'Status'], rows);
+    }
+
+    function getKanbanTasksExportRows(allEmployees = true) {
+      const selectedEmp = (document.getElementById('mgr-kanban-employee-select')?.value || state.selectedMgrKanbanEmployee || '').toLowerCase();
+      let tasks = [...(state.managerData.tasks || [])];
+      if (!allEmployees && selectedEmp) {
+        tasks = tasks.filter(t => t && (t.username || '').toLowerCase() === selectedEmp);
+      }
+      tasks.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      return tasks.map(t => [
+        t.task_id || '',
+        t.username || '',
+        t.date || '',
+        t.title || '',
+        t.status || '',
+        t.created_at || '',
+        t.updated_at || ''
+      ]);
+    }
+
+    function exportKanbanTasksCsv(allEmployees = false) {
+      const selectedEmp = document.getElementById('mgr-kanban-employee-select')?.value || state.selectedMgrKanbanEmployee || 'all';
+      const rows = getKanbanTasksExportRows(allEmployees);
+      if (rows.length === 0) { alert('No tasks available to export.'); return; }
+      const tag = allEmployees ? 'All_Employees' : selectedEmp;
+      downloadCsvRows(`PeriFerry_Tasks_${tag}_${dateToStr(new Date())}.csv`, ['Task ID', 'Employee', 'Date', 'Task Title & Notes', 'Status', 'Created At', 'Updated At'], rows);
+    }
+
+    function getSummariesExportRows() {
+      const summaries = [...(state.managerData.summaries || [])];
+      summaries.sort((a, b) => new Date(b.created_at || b.date) - new Date(a.created_at || a.date));
+      return summaries.map(s => [
+        s.username || '',
+        s.date || '',
+        s.summary || '',
+        s.created_at || ''
+      ]);
+    }
+
+    function exportSummariesCsv() {
+      const rows = getSummariesExportRows();
+      if (rows.length === 0) { alert('No daily summaries available to export.'); return; }
+      downloadCsvRows(`PeriFerry_Daily_Summaries_${dateToStr(new Date())}.csv`, ['Employee', 'Date', 'Summary', 'Submitted At'], rows);
+    }
+
+    function getLeavesTrackerExportRows() {
+      const month = document.getElementById('mgr-leaves-month')?.value || getCurrentMonthString();
+      const devUsersList = (state.devUsers || []).map(u => (u.username || '').trim().toLowerCase());
+      const allUsers = [...new Set([...DEFAULT_LEAVE_USERS, ...devUsersList])].filter(u => u && !EXCLUDED_LEAVE_USERS.includes(u));
+      return allUsers.map(username => {
+        const bal = calculateEmployeeLeaveBalances(username, month);
+        return [
+          username,
+          month,
+          Math.round(bal.clTaken),
+          Math.round(bal.mlTaken),
+          Math.round(bal.remainingCL),
+          Math.round(bal.remainingML)
+        ];
+      });
+    }
+
+    function exportLeavesTrackerCsv() {
+      const month = document.getElementById('mgr-leaves-month')?.value || getCurrentMonthString();
+      const rows = getLeavesTrackerExportRows();
+      if (rows.length === 0) { alert('No leave balances to export.'); return; }
+      downloadCsvRows(`PeriFerry_Leaves_Tracker_${month}.csv`, ['Employee', 'Month', 'Casual Leaves Taken', 'Medical Leaves Taken', 'Remaining CL', 'Remaining ML'], rows);
+    }
+
+    function getLeaveRequestsExportRows() {
+      const requests = (state.managerData.leave_requests || []).filter(r => (r.leave_type || '').toLowerCase() !== 'wfh');
+      const sorted = [...requests].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      return sorted.map(r => {
+        const att = getRecordAttachment(r);
+        let isExtraMl = 'No';
+        if ((r.leave_type || '').toLowerCase() === 'medical') {
+          isExtraMl = isExtraMedicalLeaveRequest(r.username, r.start_date, r.end_date, state.managerData.leaves, state.managerData.leave_requests, r.request_id).isExtra ? 'Yes' : 'No';
+        }
+        return [
+          r.request_id || '',
+          r.username || '',
+          r.start_date || '',
+          r.end_date || r.start_date || '',
+          countInclusiveDays(r.start_date, r.end_date || r.start_date),
+          r.leave_type || '',
+          isExtraMl,
+          r.reason || '',
+          att ? att.name : 'None',
+          r.status || '',
+          r.created_at || ''
+        ];
+      });
+    }
+
+    function exportLeaveRequestsCsv() {
+      const rows = getLeaveRequestsExportRows();
+      if (rows.length === 0) { alert('No leave requests available to export.'); return; }
+      downloadCsvRows(`PeriFerry_Leave_Requests_${dateToStr(new Date())}.csv`, ['Request ID', 'Employee', 'Start Date', 'End Date', 'Days', 'Leave Type', 'Extra ML Policy Flag', 'Reason', 'Supporting Document', 'Status', 'Applied At'], rows);
+    }
+
+    function exportWfhMonthlyCsv() {
+      const selectedMonth = document.getElementById('mgr-wfh-month')?.value || getCurrentMonthString();
+      const deptFilter = document.getElementById('mgr-wfh-month-filter-dept')?.value || '';
+      const team = getActiveTeamMembers().filter(u => !deptFilter || getEmployeeDepartment(u).toLowerCase().includes(deptFilter.toLowerCase()));
+      const rows = team.map(u => {
+        const daysList = getEmployeeMonthWfh(u, selectedMonth);
+        return [
+          u,
+          getEmployeeDepartment(u),
+          selectedMonth,
+          daysList.length,
+          daysList.map(d => `${d.date} (${d.dayName})`).join('; ')
+        ];
+      });
+      if (rows.length === 0) { alert('No WFH monthly records to export.'); return; }
+      downloadCsvRows(`PeriFerry_WFH_Monthly_${selectedMonth}.csv`, ['Employee', 'Department', 'Month', 'Total WFH Days', 'WFH Dates'], rows);
+    }
+
+    function exportWfhWeeklyCsv() {
+      const allWfh = getAllWfhRecords();
+      const monday = getWeekStart(state.wfhWeekOffset);
+      const sunday = new Date(monday); sunday.setDate(sunday.getDate() + 6);
+      const monStr = dateToStr(monday);
+      const sunStr = dateToStr(sunday);
+      const team = getActiveTeamMembers();
+      const rows = team.map(username => {
+        const userWfh = allWfh.filter(r => (r.username || '').toLowerCase() === username && !['cancelled', 'withdrawn'].includes((r.status || '').toLowerCase()));
+        const rec = userWfh.find(r => {
+          const rs = (r.start_date || '').trim();
+          const re = (r.end_date || rs).trim();
+          return rs <= sunStr && re >= monStr;
+        });
+        if (!rec) {
+          return [username, getEmployeeDepartment(username), `${monStr} to ${sunStr}`, 'Wednesday (Default)', 'Default Policy', '-'];
+        }
+        return [
+          username,
+          getEmployeeDepartment(username),
+          `${monStr} to ${sunStr}`,
+          rec.start_date === (rec.end_date || rec.start_date) ? `${dayName(rec.start_date)} (${rec.start_date})` : `${rec.start_date} to ${rec.end_date}`,
+          rec.status || 'approved',
+          rec.reason || ''
+        ];
+      });
+      downloadCsvRows(`PeriFerry_WFH_Weekly_${monStr}.csv`, ['Employee', 'Department', 'Week', 'Scheduled WFH', 'Status', 'Notes'], rows);
+    }
+
     /** Export filtered WFH history to CSV file */
     function exportWfhHistoryCsv() {
       const allWfh = getAllWfhRecords();
       const empFilter = document.getElementById('mgr-wfh-hist-filter-emp')?.value?.toLowerCase() || '';
       const statusFilter = document.getElementById('mgr-wfh-hist-filter-status')?.value?.toLowerCase() || '';
       const timeframeFilter = document.getElementById('mgr-wfh-hist-filter-timeframe')?.value || 'all';
+      const searchText = document.getElementById('mgr-wfh-hist-search')?.value?.trim().toLowerCase() || '';
+
+      const curMonth = getCurrentMonthString();
+      const d30 = new Date(); d30.setDate(d30.getDate() - 30);
+      const d30Str = dateToStr(d30);
+      const d90 = new Date(); d90.setDate(d90.getDate() - 90);
+      const d90Str = dateToStr(d90);
 
       let filtered = allWfh.filter(r => {
-        if (empFilter && (r.username || '').toLowerCase() !== empFilter) return false;
-        if (statusFilter && (r.status || '').toLowerCase() !== statusFilter) return false;
+        const u = (r.username || '').toLowerCase().trim();
+        if (empFilter && u !== empFilter) return false;
+        const st = (r.status || 'pending').toLowerCase();
+        if (statusFilter && st !== statusFilter) return false;
+        const sDate = (r.start_date || '').trim();
+        if (timeframeFilter === 'this_month' && !sDate.startsWith(curMonth)) return false;
+        if (timeframeFilter === 'past_30' && sDate < d30Str) return false;
+        if (timeframeFilter === 'past_90' && sDate < d90Str) return false;
+        if (searchText) {
+          const combined = `${u} ${r.reason || ''} ${sDate} ${r.end_date || ''} ${getEmployeeDepartment(u)}`.toLowerCase();
+          if (!combined.includes(searchText)) return false;
+        }
         return true;
       });
 
@@ -5600,32 +6385,151 @@
         return;
       }
 
-      let csv = 'Request ID,Employee,Department,Start Date,End Date,Day,Reason,Status,Created At\n';
-      filtered.forEach(r => {
-        const dept = getEmployeeDepartment(r.username);
-        const day = dayName(r.start_date);
-        const row = [
-          `"${r.request_id || ''}"`,
-          `"${r.username || ''}"`,
-          `"${dept}"`,
-          `"${r.start_date || ''}"`,
-          `"${r.end_date || r.start_date || ''}"`,
-          `"${day}"`,
-          `"${(r.reason || '').replace(/"/g, '""')}"`,
-          `"${r.status || ''}"`,
-          `"${r.created_at || ''}"`
+      const rows = filtered.map(r => {
+        const att = getRecordAttachment(r);
+        return [
+          r.request_id || '',
+          r.username || '',
+          getEmployeeDepartment(r.username),
+          r.start_date || '',
+          r.end_date || r.start_date || '',
+          dayName(r.start_date),
+          countInclusiveDays(r.start_date, r.end_date || r.start_date),
+          r.reason || '',
+          att ? att.name : 'None',
+          r.status || '',
+          r.created_at || ''
         ];
-        csv += row.join(',') + '\n';
       });
+      downloadCsvRows(`PeriFerry_WFH_History_${dateToStr(new Date())}.csv`, ['Request ID', 'Employee', 'Department', 'Start Date', 'End Date', 'Day', 'Days', 'Reason', 'Supporting Document', 'Status', 'Created At'], rows);
+    }
 
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.setAttribute('href', url);
-      link.setAttribute('download', `PeriFerry_WFH_History_${dateToStr(new Date())}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+    /** One-click Multi-Sheet Excel (.xlsx) Export covering ALL Manager modules */
+    function exportAllModulesExcel() {
+      const sheets = [
+        { name: 'Attendance Logs', headers: ['Employee', 'Date', 'Log In', 'Log Out', 'Total Hours', 'Status'], rows: getAttendanceExportRows() },
+        { name: 'Daily Timeline', headers: ['Employee', 'Date', 'In Time', 'Out Time', 'Duration (hrs)', 'Status'], rows: getTimelineExportRows() },
+        { name: 'Employee Tasks', headers: ['Task ID', 'Employee', 'Date', 'Task Title & Notes', 'Status', 'Created At', 'Updated At'], rows: getKanbanTasksExportRows(true) },
+        { name: 'Daily Summaries', headers: ['Employee', 'Date', 'Summary', 'Submitted At'], rows: getSummariesExportRows() },
+        { name: 'Leaves Tracker', headers: ['Employee', 'Month', 'Casual Leaves Taken', 'Medical Leaves Taken', 'Remaining CL', 'Remaining ML'], rows: getLeavesTrackerExportRows() },
+        { name: 'Leave Requests', headers: ['Request ID', 'Employee', 'Start Date', 'End Date', 'Days', 'Leave Type', 'Extra ML Flag', 'Reason', 'Document', 'Status', 'Applied At'], rows: getLeaveRequestsExportRows() },
+        {
+          name: 'WFH History',
+          headers: ['Request ID', 'Employee', 'Department', 'Start Date', 'End Date', 'Day', 'Days', 'Reason', 'Document', 'Status', 'Created At'],
+          rows: getAllWfhRecords().map(r => {
+            const att = getRecordAttachment(r);
+            return [r.request_id || '', r.username || '', getEmployeeDepartment(r.username), r.start_date || '', r.end_date || r.start_date || '', dayName(r.start_date), countInclusiveDays(r.start_date, r.end_date || r.start_date), r.reason || '', att ? att.name : 'None', r.status || '', r.created_at || ''];
+          })
+        }
+      ];
+
+      const todayStr = dateToStr(new Date());
+      if (typeof XLSX !== 'undefined' && XLSX.utils && XLSX.writeFile) {
+        const wb = XLSX.utils.book_new();
+        sheets.forEach(s => {
+          const aoa = [s.headers, ...s.rows];
+          const ws = XLSX.utils.aoa_to_sheet(aoa);
+          XLSX.utils.book_append_sheet(wb, ws, s.name.slice(0, 31));
+        });
+        XLSX.writeFile(wb, `PeriFerry_Employee_Portal_Report_${todayStr}.xlsx`);
+      } else {
+        // Offline fallback: Excel SpreadsheetML 2003 XML (.xls) multi-worksheet export
+        const xmlEsc = v => String(v === null || v === undefined ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        let xml = '<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?>' +
+          '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">';
+        sheets.forEach(s => {
+          xml += `<Worksheet ss:Name="${xmlEsc(s.name.slice(0, 31))}"><Table>`;
+          [s.headers, ...s.rows].forEach(row => {
+            xml += '<Row>' + row.map(c => `<Cell><Data ss:Type="String">${xmlEsc(c)}</Data></Cell>`).join('') + '</Row>';
+          });
+          xml += '</Table></Worksheet>';
+        });
+        xml += '</Workbook>';
+        const blob = new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `PeriFerry_Employee_Portal_Report_${todayStr}.xls`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    /** Evaluate pending Extra Medical Leave & Extra WFH requests and alert Manager */
+    let _lastMgrPolicyPopupKey = '';
+    function evaluateManagerPolicyAlerts() {
+      const allReqs = state.managerData.leave_requests || [];
+      const pendingLeaves = allReqs.filter(r => (r.leave_type || '').toLowerCase() !== 'wfh' && (r.status || '').toLowerCase() === 'pending');
+      const pendingWfh = allReqs.filter(r => (r.leave_type || '').toLowerCase() === 'wfh' && (r.status || '').toLowerCase() === 'pending');
+
+      // Update Leave Requests tab badge
+      const leaveBadge = document.getElementById('mgr-leave-pending-badge');
+      if (leaveBadge) {
+        if (pendingLeaves.length > 0) {
+          leaveBadge.innerText = pendingLeaves.length;
+          leaveBadge.classList.remove('hidden');
+        } else {
+          leaveBadge.classList.add('hidden');
+        }
+      }
+
+      const extraMlReqs = pendingLeaves.filter(r => (r.leave_type || '').toLowerCase() === 'medical' &&
+        isExtraMedicalLeaveRequest(r.username, r.start_date, r.end_date, state.managerData.leaves, allReqs, r.request_id).isExtra);
+
+      const extraWfhReqs = pendingWfh.filter(r =>
+        isExtraWfhRequest(r.username, r.start_date, r.end_date, allReqs, r.request_id).isExtra);
+
+      const banner = document.getElementById('mgr-extra-policy-alert');
+      const textEl = document.getElementById('mgr-extra-policy-alert-text');
+      const jumpLeaveBtn = document.getElementById('mgr-extra-jump-leave-btn');
+      const jumpWfhBtn = document.getElementById('mgr-extra-jump-wfh-btn');
+
+      if (extraMlReqs.length > 0 || extraWfhReqs.length > 0 || pendingWfh.length > 0) {
+        const parts = [];
+        if (extraMlReqs.length > 0) {
+          parts.push(`${extraMlReqs.length} Extra Medical Leave request(s) (${extraMlReqs.map(r => r.username).join(', ')})`);
+        }
+        if (extraWfhReqs.length > 0) {
+          parts.push(`${extraWfhReqs.length} Extra / Multi-day WFH request(s) (${extraWfhReqs.map(r => r.username).join(', ')})`);
+        } else if (pendingWfh.length > 0) {
+          parts.push(`${pendingWfh.length} Pending WFH day-change request(s)`);
+        }
+
+        if (banner && textEl) {
+          textEl.innerText = `Attention needed: ${parts.join(' and ')}. Review details and attached documents before approving.`;
+          banner.classList.remove('hidden');
+        }
+        if (jumpLeaveBtn) {
+          if (extraMlReqs.length > 0) jumpLeaveBtn.classList.remove('hidden');
+          else jumpLeaveBtn.classList.add('hidden');
+        }
+        if (jumpWfhBtn) {
+          if (extraWfhReqs.length > 0 || pendingWfh.length > 0) jumpWfhBtn.classList.remove('hidden');
+          else jumpWfhBtn.classList.add('hidden');
+        }
+
+        // Pop-up alert once per distinct set of pending Extra ML / Extra WFH requests when Manager views dashboard
+        if ((extraMlReqs.length > 0 || extraWfhReqs.length > 0) && state.currentView === 'manager') {
+          const key = [...extraMlReqs, ...extraWfhReqs].map(r => r.request_id).sort().join(',');
+          if (key && key !== _lastMgrPolicyPopupKey) {
+            _lastMgrPolicyPopupKey = key;
+            const lines = [];
+            extraMlReqs.forEach(r => lines.push(`• Extra Medical Leave: ${r.username} (${r.start_date} to ${r.end_date || r.start_date})`));
+            extraWfhReqs.forEach(r => lines.push(`• Extra / Multi-Day WFH: ${r.username} (${r.start_date} to ${r.end_date || r.start_date})`));
+            showPolicyPopup({
+              badge: 'Manager Policy Alert',
+              title: 'Extra Medical Leave / WFH Requests Pending',
+              message: `The following employee request(s) exceed standard monthly ML or weekly WFH limits and require your review:\n\n${lines.join('\n')}\n\nPlease inspect any supporting documents in the Leave Requests / WFH Tracker tabs.`,
+              confirmText: 'Got It',
+              showCancel: false
+            });
+          }
+        }
+      } else if (banner) {
+        banner.classList.add('hidden');
+      }
     }
 
     // ============================================================
@@ -5669,11 +6573,14 @@
         pendingRows.innerHTML = '';
         pendingAll.forEach(r => {
           const isDur = r.start_date !== (r.end_date || r.start_date);
+          const extraWfh = isExtraWfhRequest(r.username, r.start_date, r.end_date, allWfh, r.request_id);
+          const extraBadge = extraWfh.isExtra ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-rose-100 text-rose-700 border border-rose-200 uppercase">Extra WFH</span>` : '';
           const dateLabel = isDur
-            ? `<div class="font-bold text-indigo-700">${friendlyDate(r.start_date)} – ${friendlyDate(r.end_date)}</div><span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-indigo-50 text-indigo-600 border border-indigo-100">Special Duration</span>`
-            : `<div>${friendlyDate(r.start_date)} <span class="text-slate-400">(${dayName(r.start_date)})</span></div>`;
+            ? `<div class="font-bold text-indigo-700">${friendlyDate(r.start_date)} – ${friendlyDate(r.end_date)}${extraBadge}</div><span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-indigo-50 text-indigo-600 border border-indigo-100">Special Duration</span>`
+            : `<div>${friendlyDate(r.start_date)} <span class="text-slate-400">(${dayName(r.start_date)})</span>${extraBadge}</div>`;
 
           const dept = getEmployeeDepartment(r.username);
+          const docCell = renderDocCellHtml(r);
           const tr = document.createElement('tr');
           tr.className = 'hover:bg-amber-50/40 transition';
           tr.innerHTML = `
@@ -5683,6 +6590,7 @@
             </td>
             <td class="py-2.5 px-3">${dateLabel}</td>
             <td class="py-2.5 px-3 text-slate-600">${r.reason || '-'}</td>
+            <td class="py-2.5 px-3">${docCell}</td>
             <td class="py-2.5 px-3 text-slate-400 text-[10px]">${(r.created_at || '').split('T')[0] || '-'}</td>
             <td class="py-2.5 px-3 text-right space-x-2">
               <button onclick="processWfhRequest('${r.request_id}', 'approved')" class="px-2.5 py-1 text-[10px] font-bold bg-green-600 hover:bg-green-700 text-white rounded-lg transition shadow-2xs">Approve</button>
